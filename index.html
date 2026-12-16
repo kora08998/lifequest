@@ -59,7 +59,25 @@
   window.lqAI={has:function(){return!!localStorage.getItem(AKEY)},
     set:function(k){localStorage.setItem(AKEY,k)},clear:function(){localStorage.removeItem(AKEY)},
     test:function(){return callClaude({model:MODEL,max_tokens:64,output_config:{effort:'low'},messages:[{role:'user',content:'Ответь одним словом: ок'}]})}};
-  window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='user'?user:n==='sample'&&localStorage.getItem(AKEY)?sample:null)}};
+  /* dictation: the browser's own speech recognition (Safari on iOS 14.5+) */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,dict=null;
+  if(SR){var on=false,want=false,rec=null,fP=[],fF=[],fS=[],gotErr=null,partial='';
+    function st(state,reason){on=state!=='idle';fS.forEach(function(f){f({state:state,reason:reason})})}
+    function mk(){var r=new SR();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
+      r.onresult=function(ev){var fin='',mid='';for(var i=ev.resultIndex;i<ev.results.length;i++){var t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t;else mid+=t}
+        if(fin){partial='';fF.forEach(function(f){f({text:' '+fin.trim()})})}
+        partial=mid;fP.forEach(function(f){f({text:mid})})};
+      r.onerror=function(e){gotErr=e.error};
+      r.onend=function(){if(partial){var t=partial;partial='';fF.forEach(function(f){f({text:' '+t.trim()})})}
+        if(want&&!gotErr){try{r.start();return}catch(x){}}
+        want=false;var why=gotErr==='not-allowed'||gotErr==='service-not-allowed'?'not_granted':gotErr==='audio-capture'?'unavailable':undefined;gotErr=null;st('idle',why)};
+      return r}
+    dict={active:function(){return on},
+      start:function(){if(on)return Promise.resolve();gotErr=null;want=true;rec=mk();try{rec.start();st('listening');return Promise.resolve()}catch(e){want=false;return Promise.reject(aerr('unavailable'))}},
+      stop:function(){want=false;try{rec&&rec.stop()}catch(e){}return Promise.resolve()},
+      onPartial:function(f){fP.push(f)},onFinal:function(f){fF.push(f)},onState:function(f){fS.push(f)}};
+  }
+  window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='user'?user:n==='sample'&&localStorage.getItem(AKEY)?sample:n==='dictation'&&localStorage.getItem(AKEY)?dict:null)}};
   window.lqBackup={get:function(){return JSON.stringify({app:'life-quest',v:1,at:Date.now(),data:store})},
     set:function(txt){var o=JSON.parse(txt);if(!o||o.app!=='life-quest'||typeof o.data!=='object')throw new Error('bad');store=o.data;save();emit()}};
   if('storage' in navigator&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
