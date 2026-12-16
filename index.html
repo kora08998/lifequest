@@ -30,7 +30,36 @@
     collection:function(p){return{onSnapshot:function(cb){var f=function(){var pre=p+'/';cb({docs:Object.keys(store).filter(function(k){return k.indexOf(pre)===0&&k.slice(pre.length).indexOf('/')<0}).map(function(k){return{id:k.slice(pre.length),data:function(){return clone(store[k])}}}),metadata:{fromCache:false}})};subs.push(f);setTimeout(f);return function(){subs=subs.filter(function(x){return x!==f})}}}}
   };
   var user={id:function(){return Promise.resolve('me')},me:function(){return Promise.resolve({id:'me'})}};
-  window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='user'?user:null)}};
+  /* assistant: the user's own Anthropic API key, kept only in this browser */
+  var AKEY='lq-akey',MODEL='claude-opus-5-5';
+  function aerr(code,msg){var e=new Error(msg||code);e.code=code;if(msg)e.msg=msg;return e}
+  function callClaude(body,signal){
+    var k=localStorage.getItem(AKEY);if(!k)return Promise.reject(aerr('no_key','Добавь API-ключ в Профиль → Настройка.'));
+    return fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:signal,headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})
+      .catch(function(e){throw e&&e.name==='AbortError'?aerr('cancelled'):aerr('network','Нет связи с Claude. Проверь интернет.')})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+        if(r.ok)return j;
+        var m=(j&&j.error&&j.error.message)||'';
+        if(r.status===401)throw aerr('bad_key','Ключ не подошёл. Проверь его в Профиль → Настройка.');
+        if(r.status===403)throw aerr('bad_key','У ключа нет доступа. '+m);
+        if(r.status===400&&/credit|balance|billing/i.test(m))throw aerr('billing','На счёте Anthropic закончились деньги. Пополни баланс в консоли.');
+        if(r.status===429)throw aerr('rate_limited','Слишком много запросов. Подожди минуту.');
+        if(r.status===529||r.status>=500)throw aerr('overloaded','Claude сейчас перегружен. Попробуй через минуту.');
+        throw aerr('api','Ошибка Claude ('+r.status+'): '+m)})})}
+  var sample={json:function(prompt,opt){
+    return callClaude({model:MODEL,max_tokens:16000,output_config:{effort:'low'},fallbacks:'default',
+      system:'Ты помощник в приложении-трекере задач. Отвечай только одним JSON-объектом без пояснений и без markdown.',
+      messages:[{role:'user',content:prompt}]},opt&&opt.signal).then(function(j){
+      if(j.stop_reason==='refusal')throw aerr('refused','Claude отказался разбирать этот текст. Попробуй сформулировать иначе.');
+      var t=(j.content||[]).filter(function(b){return b.type==='text'}).map(function(b){return b.text}).join('').trim();
+      if(!t)throw aerr('empty_completion');
+      t=t.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+      var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw aerr('invalid_json');
+      try{return JSON.parse(t.slice(a,b+1))}catch(e){throw aerr('invalid_json')}})}};
+  window.lqAI={has:function(){return!!localStorage.getItem(AKEY)},
+    set:function(k){localStorage.setItem(AKEY,k)},clear:function(){localStorage.removeItem(AKEY)},
+    test:function(){return callClaude({model:MODEL,max_tokens:64,output_config:{effort:'low'},messages:[{role:'user',content:'Ответь одним словом: ок'}]})}};
+  window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='user'?user:n==='sample'&&localStorage.getItem(AKEY)?sample:null)}};
   window.lqBackup={get:function(){return JSON.stringify({app:'life-quest',v:1,at:Date.now(),data:store})},
     set:function(txt){var o=JSON.parse(txt);if(!o||o.app!=='life-quest'||typeof o.data!=='object')throw new Error('bad');store=o.data;save();emit()}};
   if('storage' in navigator&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
@@ -697,6 +726,13 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
     <div class="row"><button class="pri" id="bkdown" type="button" style="flex:1">Скачать копию</button><button id="bkcopy" type="button" style="flex:1">Скопировать текстом</button></div>
     <label>Восстановить из файла<input type="file" id="bkfile" accept=".json,application/json,text/plain"></label>
     <p class="muted small" style="margin:0">Восстановление заменяет все текущие данные на данные из копии.</p>
+  </div>
+  <div class="form box" style="max-width:560px;margin-top:20px">
+    <h3 style="margin:0">Помощник Claude</h3>
+    <p class="muted small" style="margin:0">Надиктуй или напиши, что нужно сделать, — Claude разложит это по квестам, боссам и тренировкам. Нужен твой API-ключ Anthropic (console.anthropic.com → API Keys). Ключ хранится только на этом устройстве и уходит только в Anthropic.</p>
+    <p class="small" id="akstate" style="margin:0"></p>
+    <div class="row"><input id="akin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..." style="flex:1 1 200px"><button class="pri" id="aksave" type="button">Сохранить</button></div>
+    <div class="row"><button id="aktest" type="button" style="flex:1">Проверить</button><button id="akdel" type="button" style="flex:1">Удалить ключ</button></div>
   </div>
   <div class="box" style="max-width:560px;margin-top:20px">
     <h3>Категории квестов</h3>
@@ -1571,10 +1607,10 @@ $('#aigo').onclick=async()=>{
   catch(e){const c=e?.code;
     if(c==='cancelled'){}
     else if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){$('#ainote').textContent='Помощник недоступен: доступ к Claude не разрешён для этой страницы.';$('#aifab').hidden=true}
-    else if(c==='rate_limited')$('#ainote').textContent=e.reason==='usage_limit'?'Достигнут лимит Claude. Попробуй позже.':'Слишком много запросов. Подожди немного и нажми ещё раз.';
+    else if(c==='rate_limited'&&!e.msg)$('#ainote').textContent=e.reason==='usage_limit'?'Достигнут лимит Claude. Попробуй позже.':'Слишком много запросов. Подожди немного и нажми ещё раз.';
     else if(c==='invalid_json'||c==='empty_completion')$('#ainote').textContent='Не получилось разобрать ответ. Нажми «Разобрать» ещё раз или скажи проще.';
     else if(c==='session_expired')$('#ainote').textContent='Сессия истекла: войди в claude.ai заново.';
-    else $('#ainote').textContent='Не удалось связаться с Claude. Попробуй ещё раз.'}
+    else $('#ainote').textContent=e?.msg||'Не удалось связаться с Claude. Попробуй ещё раз.'}
   finally{$('#aigo').disabled=false;$('#aigo').textContent='Разобрать';$('#aistop').hidden=true;aiCtl=null}
 };
 $('#aistop').onclick=()=>aiCtl?.abort();
@@ -1610,6 +1646,11 @@ const t=m=>{const d=document.getElementById('toast'),x=document.createElement('d
 const name=()=>'life-quest-'+new Date().toISOString().slice(0,10)+'.json';
 document.getElementById('bkdown').onclick=()=>{const b=new Blob([lqBackup.get()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name();document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
 document.getElementById('bkcopy').onclick=()=>navigator.clipboard.writeText(lqBackup.get()).then(()=>t('Скопировано. Вставь в заметку или отправь себе.'),()=>t('Не удалось скопировать'));
+const ak=()=>{const h=lqAI.has();document.getElementById('akstate').textContent=h?'Ключ сохранён. Кнопка с микрофоном — внизу справа.':'Ключ не добавлен.';document.getElementById('aktest').disabled=document.getElementById('akdel').disabled=!h};ak();
+const akTest=()=>{const b=document.getElementById('aktest');b.disabled=true;b.textContent='Проверяю…';return lqAI.test().then(()=>{t('Ключ работает');return true},e=>{t(e.msg||'Не получилось проверить ключ');return false}).finally(()=>{b.textContent='Проверить';ak()})};
+document.getElementById('aksave').onclick=()=>{const i=document.getElementById('akin'),v=i.value.trim();if(!/^sk-ant-/.test(v)){t('Ключ начинается с sk-ant-');return}lqAI.set(v);i.value='';ak();akTest().then(ok=>{if(ok)setTimeout(()=>location.reload(),900)})};
+document.getElementById('aktest').onclick=akTest;
+document.getElementById('akdel').onclick=()=>{if(!confirm('Удалить ключ с этого устройства?'))return;lqAI.clear();t('Ключ удалён');setTimeout(()=>location.reload(),700)};
 document.getElementById('bkfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{lqBackup.set(x);t('Данные восстановлены');setTimeout(()=>location.reload(),800)}).catch(()=>t('Это не файл копии Life Quest'));e.target.value=''};
 }
 </script>
