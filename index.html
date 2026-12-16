@@ -185,14 +185,17 @@ details.more .opts{margin-top:6px}
 .pb.wk i{background:var(--foc)}
 .ghd{background:var(--hero);color:#eef1ec;border-radius:20px;padding:20px;margin:10px 0 16px}
 .ghd h2{margin:0 0 4px;color:#fff}.ghd .gw{color:#b8c0ba}
-.ghd .pb{background:rgba(255,255,255,.12);margin-top:14px}.ghd .pb i{background:#b9cfb3}
+.ghd .pb{background:rgba(255,255,255,.12);margin-top:14px}.ghd .pb i{background:#d58a76}
+.pb.hp i{background:#d58a76}
+.ghd .woop{margin-top:10px;font-size:14px;color:#d6dcd7;border-left:3px solid #d58a76;padding-left:10px}
+.gc .woop{font-size:13px;color:var(--mute);border-left:3px solid #d58a76;padding-left:8px}
 .ghd .kpis b{color:#fff}
 .gnote{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
 .gnote .tx{white-space:pre-wrap}
 .gnote .pp{font:600 14px "Inter Tight",sans-serif;color:var(--sage);align-self:start}
 .gprog{width:100%;height:120px;display:block}
-.gprog .ln{fill:none;stroke:var(--sage);stroke-width:2.5;stroke-linejoin:round}
-.gprog .dt{fill:var(--sage)}
+.gprog .ln{fill:none;stroke:#d58a76;stroke-width:2.5;stroke-linejoin:round}
+.gprog .dt{fill:#d58a76}
 .gprog text{font-size:11px;fill:var(--mute)}
 .gprog .gr{stroke:var(--line);stroke-width:1}
 input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-color:var(--sage);width:100%}
@@ -336,7 +339,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
     <div class="stats" id="stats"></div>
   </div>
 </div>
-<div class="sub" id="subq"><a href="#quests" data-s="quests">Квесты</a><a href="#goals" data-s="goals">Цели</a><a href="#focus" data-s="focus">Фокус</a></div>
+<div class="sub" id="subq"><a href="#quests" data-s="quests">Квесты</a><a href="#boss" data-s="boss">Боссы</a><a href="#focus" data-s="focus">Фокус</a></div>
 <div class="sub" id="sub"><a href="#progress" data-s="progress">Прогресс</a><a href="#rewards" data-s="rewards">Награды</a><a href="#setup" data-s="setup">Настройка</a></div>
 
 <section data-v="today">
@@ -366,7 +369,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
         <div id="dtrk" style="margin-top:10px"></div>
       </div>
       <div class="box" id="dgbox" hidden>
-        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Цели на неделю</h3><a href="#goals" class="x" style="display:flex;align-items:center;text-decoration:none">Все цели</a></div>
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Боссы</h3><a href="#boss" class="x" style="display:flex;align-items:center;text-decoration:none">Все боссы</a></div>
         <div id="dgoals" style="margin-top:6px"></div>
       </div>
     </div>
@@ -383,7 +386,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
 </section>
 
 <section data-v="quests">
-  <div class="two">
+  <div style="max-width:760px">
     <div>
       <h2>Квесты</h2>
       <form class="tform box" id="tform" autocomplete="off">
@@ -394,10 +397,10 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
         <div class="qd"><div class="seg" id="qd"><button type="button" data-qd="today">Сегодня</button><button type="button" data-qd="tom">Завтра</button><button type="button" data-qd="none">Без срока</button></div><input id="td" type="date" aria-label="Другая дата"></div>
         <div class="ql">Важность</div>
         <div class="seg" id="qp"><button type="button" data-qp="4">Обычная</button><button type="button" data-qp="3">Средняя</button><button type="button" data-qp="2">Высокая</button><button type="button" data-qp="1">Срочно</button></div>
-        <details class="more" id="qmore"><summary>Повтор, цель, характеристика</summary>
+        <details class="more" id="qmore"><summary>Повтор, босс, характеристика</summary>
           <div class="opts">
             <label>Повтор<select id="tr"><option value="">Нет</option><option value="d">Каждый день</option><option value="wd">По будням</option><option value="w">Каждую неделю</option></select></label>
-            <label>Цель<select id="tg"><option value="">Без цели</option></select></label>
+            <label>Босс<select id="tg"><option value="">Без босса</option></select></label>
             <label>Характеристика<select id="ts"></select></label>
           </div>
         </details>
@@ -409,18 +412,6 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
       </div>
       <div id="tlist"></div>
       <p class="muted small">Срочно даёт 40 XP, высокая важность — 25, средняя — 15, обычная — 10. Просроченные дают на 20% меньше, квесты из плана дня — вдвое больше.</p>
-    </div>
-    <div class="box">
-      <h3>Босс</h3>
-      <p class="muted" style="margin-top:0">Большая цель с запасом здоровья. Весь опыт, который ты получаешь, бьёт текущего босса. Победа даёт +100 XP и +50 монет. Заранее продумай главное препятствие и что сделаешь, если оно появится: такой план «если–то» заметно повышает шанс дойти до цели.</p>
-      <form class="form" id="bform">
-        <label>Название<input id="bname" placeholder="Например: сдать проект" autocomplete="off"></label>
-        <label>Главное препятствие<input id="bobs" placeholder="Например: отвлекаюсь на телефон" autocomplete="off"></label>
-        <label>Если оно появится, то я…<input id="bplan" placeholder="уберу телефон в другую комнату на 25 минут" autocomplete="off"></label>
-        <label>Здоровье<select id="bhp"><option value="300">Мелкий — 300</option><option value="600" selected>Средний — 600</option><option value="1200">Крупный — 1200</option><option value="2500">Легендарный — 2500</option></select></label>
-        <button class="pri">Вызвать босса</button>
-      </form>
-      <div id="blist" style="margin-top:18px"></div>
     </div>
   </div>
 </section>
@@ -449,69 +440,77 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
   </div>
 </section>
 
-<section data-v="goals">
+<section data-v="boss">
   <div id="glv">
-    <h2>Цели</h2>
+    <h2>Боссы</h2>
+    <p class="muted" style="margin:-6px 0 16px">Босс — это большая цель. Его бьёт всё, что ты для неё делаешь: время, помидоры, шаги-квесты и заметки. Когда здоровье кончится — победа: +100 XP и +50 монет.</p>
     <div class="gcards" id="gcards"></div>
     <div class="box" style="margin-top:20px;max-width:640px">
-      <h3>Новая цель</h3>
+      <h3>Вызвать босса</h3>
       <form class="form" id="gform" autocomplete="off">
         <label>Цель<input id="gname" placeholder="Например: выучить испанский до B1"></label>
         <label>Зачем это мне<input id="gwhy" placeholder="Чтобы свободно говорить в поездках"></label>
+        <label>Главное препятствие<input id="gobs" placeholder="Например: отвлекаюсь на телефон"></label>
+        <label>Если оно появится, то я…<input id="gplan" placeholder="уберу телефон в другую комнату на 25 минут"></label>
         <div class="grid2">
           <label>Срок<input id="gdl" type="date"></label>
           <label>Минут в неделю<input id="gwk" type="number" min="0" inputmode="numeric" placeholder="например, 180"></label>
         </div>
-        <button class="pri">Добавить цель</button>
+        <label>Здоровье<select id="ghp"><option value="300">Мелкий — 300 HP</option><option value="600" selected>Средний — 600 HP</option><option value="1200">Крупный — 1200 HP</option><option value="2500">Легендарный — 2500 HP</option><option value="5000">Эпический — 5000 HP</option></select></label>
+        <p class="muted small" style="margin:0">Минута работы наносит 0.8 урона, так что средний босс — это примерно 12 часов работы. Продуманный план «если–то» заметно повышает шанс дойти до цели.</p>
+        <button class="pri">Вызвать босса</button>
       </form>
     </div>
     <div id="gdone" style="margin-top:20px"></div>
   </div>
   <div id="gdv" hidden>
-    <button class="x" id="gback" style="padding-left:0">← Все цели</button>
+    <button class="x" id="gback" style="padding-left:0">← Все боссы</button>
     <div class="ghd" id="ghead"></div>
     <div class="two">
       <div style="display:grid;gap:16px">
         <div class="box">
-          <h3>Записать время</h3>
+          <h3>Ударить временем</h3>
           <div class="chips" style="margin:0 0 10px" id="gmq"><button type="button" data-gm="15">15 мин</button><button type="button" data-gm="30">30 мин</button><button type="button" data-gm="60">1 час</button><button type="button" data-gm="120">2 часа</button></div>
           <div class="row"><input id="gmin" type="number" min="1" inputmode="numeric" placeholder="минут" style="flex:1 1 100px" aria-label="Минуты"><input id="gmday" type="date" style="flex:1 1 140px" aria-label="Дата"><button class="pri" id="gmadd" style="flex:1 1 120px">Записать</button></div>
-          <button id="gfocus" style="width:100%;margin-top:10px">Запустить помодоро на эту цель</button>
-          <p class="muted small" style="margin:8px 0 0">Каждая минута даёт 0.8 XP к Фокусу. Помидоры, запущенные на цель, засчитываются сами.</p>
+          <button id="gfocus" style="width:100%;margin-top:10px">Запустить помодоро на этого босса</button>
+          <p class="muted small" style="margin:8px 0 0">Каждая минута — 0.8 урона и столько же XP к Фокусу. Помидоры, запущенные на босса, засчитываются сами.</p>
         </div>
         <div class="box">
           <h3>Заметка: насколько я ближе</h3>
           <textarea id="gntext" rows="3" placeholder="Что сделал, что понял, что дальше"></textarea>
-          <label style="margin-top:10px">Насколько близко к цели: <b id="gpv" style="color:var(--ink)">0%</b><input id="gnp" type="range" min="0" max="100" step="5" value="0"></label>
-          <button class="pri" id="gnadd" style="width:100%;margin-top:8px">Добавить заметку</button>
+          <button class="pri" id="gnadd" style="width:100%;margin-top:10px">Добавить заметку</button>
+          <p class="muted small" style="margin:8px 0 0">Первая заметка за день наносит 5 урона.</p>
         </div>
         <div class="box">
-          <h3>Время по неделям</h3>
-          <div class="cols" id="c-g" style="height:110px"></div><div class="axis" id="a-g"></div>
-          <h3 style="margin-top:20px">Прогресс по заметкам</h3>
+          <h3>Здоровье босса</h3>
           <div id="gprog"></div>
+          <h3 style="margin-top:20px">Минуты по неделям</h3>
+          <div class="cols" id="c-g" style="height:110px"></div><div class="axis" id="a-g"></div>
         </div>
       </div>
       <div style="display:grid;gap:16px">
         <div class="box">
-          <h3>Шаги к цели</h3>
+          <h3>Шаги к победе</h3>
           <div id="gtasks"></div>
-          <form class="qrow" id="gtform" style="margin-top:10px" autocomplete="off"><input id="gtt" placeholder="Следующий шаг" enterkeyhint="next" aria-label="Шаг к цели"><button class="pri">Добавить</button></form>
-          <p class="muted small" style="margin:6px 0 0">Шаги — это обычные квесты, привязанные к цели. Они видны и во вкладке «Квесты».</p>
+          <form class="qrow" id="gtform" style="margin-top:10px" autocomplete="off"><input id="gtt" placeholder="Следующий шаг" enterkeyhint="next" aria-label="Шаг"><button class="pri">Добавить</button></form>
+          <p class="muted small" style="margin:6px 0 0">Шаги — обычные квесты, привязанные к боссу. Они видны и во вкладке «Квесты», а их XP бьёт босса.</p>
         </div>
         <div class="box">
-          <h3>Дневник цели</h3>
+          <h3>Дневник</h3>
           <div id="gnotes"></div>
         </div>
         <div class="box">
-          <h3>Изменить цель</h3>
+          <h3>Изменить</h3>
           <form class="form" id="geform" autocomplete="off">
             <label>Цель<input id="ge-n"></label>
             <label>Зачем это мне<input id="ge-w"></label>
+            <label>Главное препятствие<input id="ge-o"></label>
+            <label>Если оно появится, то я…<input id="ge-p"></label>
             <div class="grid2"><label>Срок<input id="ge-d" type="date"></label><label>Минут в неделю<input id="ge-k" type="number" min="0" inputmode="numeric"></label></div>
+            <label>Здоровье<select id="ge-h"></select></label>
             <button>Сохранить</button>
           </form>
-          <div class="row" style="margin-top:12px"><button class="pri" id="gwin" style="flex:1">Цель достигнута</button><button id="gdel" class="x">Удалить</button></div>
+          <div class="row" style="margin-top:12px"><button class="pri" id="gwin" style="flex:1">Добить босса</button><button id="gdel" class="x">Удалить</button></div>
         </div>
       </div>
     </div>
@@ -650,8 +649,8 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
   <div class="box" style="max-width:760px;margin-top:20px">
     <h3>Почему это работает</h3>
     <div class="sci">
-      <div><b>Отслеживать прогресс</b>Мета-анализ 138 экспериментов: регулярный контроль прогресса заметно повышает шанс достичь цели, особенно когда результат записан. Отсюда трекеры, дневник целей, журнал и сравнение недель. <a href="https://doi.org/10.1037/bul0000025">Harkin и др., 2016</a></div>
-      <div><b>План «если–то»</b>Заранее продумать препятствие и ответ на него («если отвлекусь, то…») — небольшой, но устойчивый эффект по мета-анализу. Отсюда поля «когда» у привычек и план у босса. <a href="https://doi.org/10.3389/fpsyg.2021.565202">Wang и др., 2021</a></div>
+      <div><b>Отслеживать прогресс</b>Мета-анализ 138 экспериментов: регулярный контроль прогресса заметно повышает шанс достичь цели, особенно когда результат записан. Отсюда трекеры, дневник босса, журнал и сравнение недель. <a href="https://doi.org/10.1037/bul0000025">Harkin и др., 2016</a></div>
+      <div><b>План «если–то»</b>Заранее продумать препятствие и ответ на него («если отвлекусь, то…») — небольшой, но устойчивый эффект по мета-анализу. Отсюда поля «когда» у привычек и план «если–то» у босса. <a href="https://doi.org/10.3389/fpsyg.2021.565202">Wang и др., 2021</a></div>
       <div><b>Около 66 дней до автоматизма</b>В среднем привычка становится автоматической примерно за 66 дней, с большим разбросом, и один пропуск процесс не ломает. Поэтому серия переживает один пропуск, а полоска считает путь к 66. <a href="https://doi.org/10.1002/ejsp.674">Lally и др., 2010</a></div>
       <div><b>Связка с удовольствием</b>Когда приятное (аудиокнига) разрешено только во время полезного (спортзал), люди ходили на тренировки чаще, хотя эффект со временем слабел. Отсюда поле «чем порадую себя». <a href="https://doi.org/10.1287/mnsc.2013.1784">Milkman и др., 2014</a></div>
       <div><b>Эффект нового старта</b>Начало недели, месяца или новый этап дают прилив мотивации. Отсюда «новый старт» с целью недели и бонус за возвращение после перерыва. <a href="https://doi.org/10.1016/j.copsyc.2018.04.012">Dai и Li, 2019</a></div>
@@ -712,7 +711,7 @@ function agg(){
     if(e.k==='bonus')A.plans++;
     if(e.k==='workout'){A.workouts++;if(e.sub==='cardio'){A.cardio+=e.m||0;A.km+=e.km||0}else A.strength++;A.best=Math.max(A.best,e.m||0)}
     if(e.k==='boss')A.bosses++;
-    if(e.k==='goaldone')A.goals++;
+    if(e.k==='goaldone')A.bosses++;
     if(e.gid&&(e.k==='goal'||e.k==='focus'))A.gmin+=e.m||0;
     if(e.k==='buy')A.spent-=e.c||0;
     if(e.k==='freeze')fbuy[d]=(fbuy[d]||0)+1;
@@ -757,8 +756,7 @@ const ACH=[
  ['Пятый уровень','Достигни 5 уровня',A=>A.level,5],
  ['Десятый уровень','Достигни 10 уровня',A=>A.level,10],
  ['Заслужил','Купи первую награду',A=>A.spent>0?1:0,1],
- ['В цель','Достигни первой цели',A=>A.goals,1],
- ['Упорство','10 часов работы над целями',A=>Math.floor(A.gmin/60),10],
+ ['Упорство','10 часов работы над боссами',A=>Math.floor(A.gmin/60),10],
 ];
 
 /* ---------- storage ---------- */
@@ -769,13 +767,13 @@ function drop(coll,id){if(db)db.doc(`${base}/lists/${coll}/${id}`).delete().catc
 const recent={log:new Map(),tasks:new Map(),days:new Map(),vals:new Map(),gnotes:new Map()};
 async function addEntry(e){
   e.id=e.id||rid();e.t=e.t||Date.now();
-  const before=agg(),ab=activeBoss();
+  const before=agg();
   if(e.xp>0&&!['boss','bonus','comeback','review','goaldone'].includes(e.k)&&dk(e.t)===TODAY()&&!(before.day[TODAY()]>0)&&log.some(x=>x.xp>0)&&!(before.day[addDays(TODAY(),-1)]>0)&&!(before.day[addDays(TODAY(),-2)]>0)&&!before.frozen.has(addDays(TODAY(),-1))){
     setTimeout(()=>{toast('С возвращением! Бонус +20 XP','lv');addEntry({k:'comeback',xp:20,c:5,n:'Возвращение после перерыва'})},600)}
-  if(ab&&e.xp>0&&e.k!=='boss')e.b=ab.id;
   log.push(e);recent.log.set(e.id,Date.now());put('log',e);
   if(e.xp)toast(`+${e.xp} XP · ${e.c>=0?'+':''}${e.c} монет`);
-  if(ab&&e.b&&bossHp(ab)<=0&&!ab.done){ab.done=Date.now();saveProf();toast(`Босс «${ab.name}» повержен!`,'lv');await addEntry({k:'boss',xp:100,c:50,n:ab.name})}
+  const gb=e.gid&&e.xp>0&&e.k!=='boss'&&goalOf(e.gid);
+  if(gb&&!gb.done&&bossHp(gb)<=0){gb.done=Date.now();saveProf();toast(`Босс «${gb.title}» повержен! +100 XP`,'lv');await addEntry({k:'boss',xp:100,c:50,n:gb.title,bg:gb.id})}
   const after=agg();
   if(after.level>before.level)toast(`Новый уровень: ${after.level}!`,'lv');
   const was=ACH.filter(a=>a[2](before)>=a[3]).length,now=ACH.filter(a=>a[2](after)>=a[3]);
@@ -783,8 +781,8 @@ async function addEntry(e){
   render();return e.id;
 }
 function delEntry(id){log=log.filter(e=>e.id!==id);drop('log',id);render()}
-function activeBoss(){return prof.bosses.find(b=>!b.done)}
-function bossHp(b){return b.hp-log.filter(e=>e.b===b.id).reduce((s,e)=>s+(e.xp||0),0)}
+const bossDmg=g=>log.filter(e=>e.k!=='boss'&&e.xp>0&&(e.gid===g.id||e.b===g.id)).reduce((s,e)=>s+e.xp,0);
+function bossHp(g){return Math.max(0,(g.hp||600)-bossDmg(g))}
 
 /* ---------- day ---------- */
 const dayDoc=k=>days[k]||{id:k,plan:[],mood:0,note:''};
@@ -859,7 +857,7 @@ function dueLabel(k){if(!k)return'';const t=TODAY();if(k===t)return'сегодн
 async function complete(id,btn){
   const t=tasks.find(x=>x.id===id);if(!t||t.done||doneToday(t.id)&&t.r)return;if(btn)btn.disabled=true;
   const xp=taskXp(t);
-  const lid=await addEntry({k:'task',xp,c:Math.round(xp/5),s:t.s,n:t.title,tid:t.id});
+  const lid=await addEntry({k:'task',xp,c:Math.round(xp/5),s:t.s,n:t.title,tid:t.id,gid:t.g&&goalOf(t.g)?t.g:undefined});
   if(t.r){const n=nextDue(t);saveTask({...t,due:n,last:lid});toast(`Следующий раз: ${dueLabel(n)}`)}
   else saveTask({...t,done:Date.now(),last:lid});
   checkPlan();render();
@@ -875,7 +873,7 @@ const catOf=t=>prof.cats.find(c=>c.id===t.c);
 const goalOf=id=>prof.goals.find(g=>g.id===id);
 function qRow(t){const p=inPlan(t.id),c=catOf(t),g=t.g&&goalOf(t.g);return`<div class="q ${t.done?'done':''}">
     ${t.done?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(t.title)}"></button>`:`<button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button>`}
-    <div><div class="t">${esc(t.title)}</div><div class="m">${p&&!t.done?'<span class="tag pl">план дня</span>':''}${t.done||filter==='done'?`<span class="tag s" style="--c:${SC[t.s]||SC.ord}">${esc(c?c.name:STATS[t.s]||STATS.ord)}</span>`:''}${g?`<span class="tag s" style="--c:var(--sage)">цель: ${esc(g.title)}</span>`:''}${od(t)&&!t.done?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:t.due&&!t.done?`<span class="tag">${dueLabel(t.due)}</span>`:''}${PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:''}${t.r?`<span>повтор ${REP[t.r]}</span>`:''}</div></div>
+    <div><div class="t">${esc(t.title)}</div><div class="m">${p&&!t.done?'<span class="tag pl">план дня</span>':''}${t.done||filter==='done'?`<span class="tag s" style="--c:${SC[t.s]||SC.ord}">${esc(c?c.name:STATS[t.s]||STATS.ord)}</span>`:''}${g?`<span class="tag s" style="--c:#d58a76">босс: ${esc(g.title)}</span>`:''}${od(t)&&!t.done?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:t.due&&!t.done?`<span class="tag">${dueLabel(t.due)}</span>`:''}${PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:''}${t.r?`<span>повтор ${REP[t.r]}</span>`:''}</div></div>
     <div><div class="xp">${t.done?'':'+'+taskXp(t)+' XP'}</div><div class="acts">${!t.done&&!p&&dayDoc(TODAY()).plan.length<3&&(!t.due||t.due<=TODAY())?`<button class="x" data-plan="${esc(t.id)}">В план</button>`:''}${t.done?'':`<button class="x" data-edit="${esc(t.id)}">Изменить</button>`}<button class="x" data-tdel="${esc(t.id)}">Удалить</button></div></div></div>`}
 function renderTasks(){
   const L=visible();
@@ -896,7 +894,7 @@ function renderQForm(){
   document.querySelectorAll('#qd button').forEach(b=>b.classList.toggle('on',b.dataset.qd===qd));
   $('#td').classList.toggle('on',qd==='date');
   document.querySelectorAll('#qp button').forEach(b=>b.classList.toggle('on',+b.dataset.qp===qp));
-  const sel=$('#tg');if(document.activeElement!==sel){const v=sel.value;const G=prof.goals.filter(g=>!g.done);sel.innerHTML='<option value="">Без цели</option>'+G.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');sel.value=G.some(g=>g.id===v)?v:''}
+  const sel=$('#tg');if(document.activeElement!==sel){const v=sel.value;const G=prof.goals.filter(g=>!g.done);sel.innerHTML='<option value="">Без босса</option>'+G.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');sel.value=G.some(g=>g.id===v)?v:''}
 }
 function qDue(){return qd==='today'?TODAY():qd==='tom'?addDays(TODAY(),1):qd==='date'?($('#td').value||''):''}
 function parseLine(line){
@@ -954,72 +952,77 @@ $('#catlist').addEventListener('change',e=>{const el=e.target.closest('[data-cs]
 $('#catform').onsubmit=e=>{e.preventDefault();const n=$('#catn').value.trim();if(!n)return;if(prof.cats.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast('Такая категория уже есть');return}
   prof.cats.push({id:rid(),name:n,s:$('#cats').value});$('#catn').value='';saveProf();render();toast('Категория добавлена')};
 
-/* ---------- goals ---------- */
+/* ---------- bosses (goals) ---------- */
+const HPO=[[300, "Мелкий"], [600, "Средний"], [1200, "Крупный"], [2500, "Легендарный"], [5000, "Эпический"]];
 const gMin=(gid,from,to)=>log.filter(e=>e.gid===gid&&(e.k==='goal'||e.k==='focus')&&(!from||e.t>=from)&&(!to||e.t<to)).reduce((s,e)=>s+(e.m||0),0);
 const gNotes=gid=>gnotes.filter(n=>n.gid===gid).sort((a,b)=>a.t-b.t);
-const gProg=gid=>{const n=gNotes(gid);return n.length?n[n.length-1].p:0};
 const hm=m=>m<60?`${m} мин`:`${Math.floor(m/60)} ч${m%60?' '+(m%60)+' мин':''}`;
 function dLeft(g){if(!g.deadline)return'';const d=Math.round((new Date(g.deadline+'T12:00')-new Date(TODAY()+'T12:00'))/864e5);return d<0?`срок прошёл ${-d} дн назад`:d===0?'срок сегодня':`осталось ${d} дн`}
+const hpBar=g=>{const hp=bossHp(g),mx=g.hp||600;return`<div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px"><span>Здоровье</span><b style="color:var(--ink)">${hp} / ${mx} HP</b></div><div class="pb hp"><i style="width:${hp/mx*100}%"></i></div></div>`};
+const woop=g=>g.obs?`Если ${esc(g.obs.toLowerCase())}, то ${esc(g.plan||'…')}`:'';
 function renderGoals(){
   const ws=weekStart(Date.now()).getTime(),act=prof.goals.filter(g=>!g.done),done=prof.goals.filter(g=>g.done);
-  $('#gcards').innerHTML=act.length?act.map(g=>{const tot=gMin(g.id),wk=gMin(g.id,ws),p=gProg(g.id),N=gNotes(g.id),ln=N[N.length-1],steps=tasks.filter(t=>t.g===g.id&&!t.done).length;
+  $('#gcards').innerHTML=act.length?act.map(g=>{const tot=gMin(g.id),wk=gMin(g.id,ws),N=gNotes(g.id),ln=N[N.length-1],steps=tasks.filter(t=>t.g===g.id&&!t.done).length;
     return`<button class="gc" data-gopen="${esc(g.id)}"><div class="gt">${esc(g.title)}</div>${g.why?`<div class="gw">${esc(g.why)}</div>`:''}
-    <div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px"><span>Прогресс</span><b style="color:var(--ink)">${p}%</b></div><div class="pb"><i style="width:${p}%"></i></div></div>
+    ${hpBar(g)}
     ${g.wk?`<div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px"><span>Эта неделя</span><span>${wk} / ${g.wk} мин</span></div><div class="pb wk"><i style="width:${Math.min(100,wk/g.wk*100)}%"></i></div></div>`:''}
-    <div class="gm"><span>Всего <b>${hm(tot)}</b></span><span>за неделю <b>${hm(wk)}</b></span>${steps?`<span>шагов <b>${steps}</b></span>`:''}${g.deadline?`<span>${dLeft(g)}</span>`:''}</div>
-    ${ln?`<div class="gn">${esc(ln.text.length>120?ln.text.slice(0,120)+'…':ln.text)}</div>`:''}</button>`}).join(''):'<p class="muted" style="margin:0">Целей пока нет. Добавь первую: что хочешь получить, зачем это тебе и сколько времени в неделю готов вкладывать.</p>';
-  $('#gdone').innerHTML=done.length?`<h3>Достигнутые</h3>`+done.map(g=>`<div class="li"><span>${esc(g.title)}<br><span class="muted small">${new Date(g.done).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})} · ${hm(gMin(g.id))}</span></span><button class="x" data-gopen="${esc(g.id)}">Открыть</button></div>`).join(''):'';
-  // today box
+    <div class="gm"><span>Всего <b>${hm(tot)}</b></span>${steps?`<span>шагов <b>${steps}</b></span>`:''}${g.deadline?`<span>${dLeft(g)}</span>`:''}</div>
+    ${g.obs?`<div class="woop">${woop(g)}</div>`:''}
+    ${ln?`<div class="gn">${esc(ln.text.length>120?ln.text.slice(0,120)+'…':ln.text)}</div>`:''}</button>`}).join(''):'<p class="muted" style="margin:0">Боссов пока нет. Вызови первого: большую цель, зачем она тебе и что будешь делать, если появится главное препятствие.</p>';
+  $('#gdone').innerHTML=done.length?`<h3>Поверженные</h3>`+done.map(g=>`<div class="li"><span>${esc(g.title)}<br><span class="muted small">${new Date(g.done).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})} · ${hm(gMin(g.id))}</span></span><button class="x" data-gopen="${esc(g.id)}">Открыть</button></div>`).join(''):'';
   $('#dgbox').hidden=!act.length;
-  $('#dgoals').innerHTML=act.map(g=>{const wk=gMin(g.id,ws);return`<a class="dg" href="#goals" data-gopen="${esc(g.id)}"><div class="row"><span>${esc(g.title)}</span><span class="muted small">${g.wk?`${wk} / ${g.wk} мин`:hm(wk)+' за неделю'}</span></div>${g.wk?`<div class="pb wk"><i style="width:${Math.min(100,wk/g.wk*100)}%"></i></div>`:''}</a>`}).join('');
+  $('#dgoals').innerHTML=act.map(g=>{const wk=gMin(g.id,ws),hp=bossHp(g),mx=g.hp||600;return`<a class="dg" href="#boss" data-gopen="${esc(g.id)}"><div class="row"><span>${esc(g.title)}</span><span class="muted small">${hp} HP${g.wk?` · ${wk} / ${g.wk} мин`:''}</span></div><div class="pb hp"><i style="width:${hp/mx*100}%"></i></div></a>`}).join('');
   const g=gsel&&goalOf(gsel);
   $('#glv').hidden=!!g;$('#gdv').hidden=!g;if(!g)return;
-  const tot=gMin(g.id),wk=gMin(g.id,ws),p=gProg(g.id),N=gNotes(g.id);
+  const tot=gMin(g.id),wk=gMin(g.id,ws),N=gNotes(g.id),hp=bossHp(g),mx=g.hp||600;
   const first=Math.min(g.created||Date.now(),...log.filter(e=>e.gid===g.id).map(e=>e.t));const daysOn=Math.max(1,Math.round((Date.now()-first)/864e5)+1);
-  $('#ghead').innerHTML=`<h2>${esc(g.title)}</h2>${g.why?`<div class="gw">${esc(g.why)}</div>`:''}${g.done?`<div class="gw" style="color:#b9cfb3;margin-top:6px">Достигнута ${new Date(g.done).toLocaleDateString('ru',{day:'numeric',month:'long'})}</div>`:''}
-    <div class="pb"><i style="width:${p}%"></i></div>
-    <div class="kpis"><div><b>${p}%</b><span>прогресс</span></div><div><b>${(tot/60).toFixed(1)}</b><span>часов всего</span></div><div><b>${wk}</b><span>минут за неделю${g.wk?' из '+g.wk:''}</span></div><div><b>${g.deadline?dLeft(g).replace(/[^0-9]/g,'')||'0':daysOn}</b><span>${g.deadline?(dLeft(g).startsWith('срок прошёл')?'дн после срока':'дней до срока'):'дней в работе'}</span></div></div>`;
+  $('#ghead').innerHTML=`<h2>${esc(g.title)}</h2>${g.why?`<div class="gw">${esc(g.why)}</div>`:''}${g.done?`<div class="gw" style="color:#b9cfb3;margin-top:6px">Повержен ${new Date(g.done).toLocaleDateString('ru',{day:'numeric',month:'long'})}</div>`:''}
+    <div class="pb"><i style="width:${hp/mx*100}%"></i></div>
+    <div class="small" style="margin-top:6px;color:#a7b0a9">${hp} / ${mx} HP · нанесено ${mx-hp} урона</div>
+    ${g.obs?`<div class="woop">${woop(g)}</div>`:''}
+    <div class="kpis"><div><b>${Math.round((mx-hp)/mx*100)}%</b><span>пройдено</span></div><div><b>${(tot/60).toFixed(1)}</b><span>часов всего</span></div><div><b>${wk}</b><span>минут за неделю${g.wk?' из '+g.wk:''}</span></div><div><b>${g.deadline?dLeft(g).replace(/[^0-9]/g,'')||'0':daysOn}</b><span>${g.deadline?(dLeft(g).startsWith('срок прошёл')?'дн после срока':'дней до срока'):'дней в бою'}</span></div></div>`;
   const wv=[],wl=[];for(let i=11;i>=0;i--){const s=weekStart(Date.now());s.setDate(s.getDate()-i*7);const e=s.getTime()+7*864e5;wv.push(gMin(g.id,s.getTime(),e));wl.push(s.toLocaleDateString('ru',{day:'numeric',month:'short'}))}
   bars('#c-g','#a-g',wv,wl,Math.max(g.wk||0,...wv));$('#c-g').style.setProperty('--c','var(--foc)');
-  $('#gprog').innerHTML=progChart(N,g);
-  if(!$('#gntext').value&&document.activeElement!==$('#gnp')){$('#gnp').value=p;$('#gpv').textContent=p+'%'}
-  if(!$('#gdv').contains(document.activeElement)||!document.activeElement.closest('#geform')){$('#ge-n').value=g.title;$('#ge-w').value=g.why||'';$('#ge-d').value=g.deadline||'';$('#ge-k').value=g.wk||''}
+  $('#gprog').innerHTML=hpChart(g);
+  if(!document.activeElement?.closest?.('#geform')){$('#ge-n').value=g.title;$('#ge-w').value=g.why||'';$('#ge-o').value=g.obs||'';$('#ge-p').value=g.plan||'';$('#ge-d').value=g.deadline||'';$('#ge-k').value=g.wk||'';
+    const H=HPO.some(([v])=>v===mx)?HPO:[[mx,'Свой'],...HPO];$('#ge-h').innerHTML=H.map(([v,n])=>`<option value="${v}">${n} — ${v} HP</option>`).join('');$('#ge-h').value=mx}
   if(!$('#gmday').value)$('#gmday').value=TODAY();
   const st=tasks.filter(t=>t.g===g.id&&!t.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1),sd=tasks.filter(t=>t.g===g.id&&t.done).sort((a,b)=>b.done-a.done).slice(0,5);
-  $('#gtasks').innerHTML=st.length||sd.length?st.concat(sd).map(t=>`<div class="q ${t.done?'done':''}" style="grid-template-columns:44px minmax(0,1fr)">${t.done?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(t.title)}"></button>`:`<button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button>`}<div><div class="t">${esc(t.title)}</div><div class="m">${t.due&&!t.done?`<span class="tag">${dueLabel(t.due)}</span>`:''}${t.done?'<span>сделано</span>':'+'+taskXp(t)+' XP'}</div></div></div>`).join(''):'<p class="muted small" style="margin:0">Разбей цель на конкретные шаги — так проще начать.</p>';
-  $('#gnotes').innerHTML=N.length?N.slice().reverse().map(n=>`<div class="gnote"><div><div class="muted small">${new Date(n.t).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})}</div><div class="tx">${esc(n.text)}</div></div><div style="display:grid;justify-items:end"><span class="pp">${n.p}%</span><button class="x" data-gndel="${esc(n.id)}">Удалить</button></div></div>`).join(''):'<p class="muted small" style="margin:0">Записывай, что сделал и насколько стал ближе. Регулярная запись прогресса заметно повышает шанс дойти до цели.</p>';
+  $('#gtasks').innerHTML=st.length||sd.length?st.concat(sd).map(t=>`<div class="q ${t.done?'done':''}" style="grid-template-columns:44px minmax(0,1fr)">${t.done?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(t.title)}"></button>`:`<button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button>`}<div><div class="t">${esc(t.title)}</div><div class="m">${t.due&&!t.done?`<span class="tag">${dueLabel(t.due)}</span>`:''}${t.done?'<span>сделано</span>':'<span>'+taskXp(t)+' урона</span>'}</div></div></div>`).join(''):'<p class="muted small" style="margin:0">Разбей цель на конкретные шаги — так проще начать.</p>';
+  $('#gnotes').innerHTML=N.length?N.slice().reverse().map(n=>`<div class="gnote"><div><div class="muted small">${new Date(n.t).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})}</div><div class="tx">${esc(n.text)}</div></div><div style="display:grid;justify-items:end"><button class="x" data-gndel="${esc(n.id)}">Удалить</button></div></div>`).join(''):'<p class="muted small" style="margin:0">Записывай, что сделал и насколько стал ближе. Регулярная запись прогресса заметно повышает шанс дойти до цели.</p>';
   $('#gwin').hidden=!!g.done;
 }
-function progChart(N,g){
-  if(!N.length)return'<p class="muted small" style="margin:0">Появится после первой заметки.</p>';
-  const W=320,H=120,P=8,t0=Math.min(g.created||N[0].t,N[0].t),t1=Math.max(Date.now(),t0+864e5);
-  const x=t=>P+(t-t0)/(t1-t0)*(W-2*P),y=v=>H-16-(v/100)*(H-28);
-  const pts=[[t0,0],...N.map(n=>[n.t,n.p]),[t1,N[N.length-1].p]];
-  const d=pts.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(v).toFixed(1)).join('');
-  return`<svg class="gprog" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Прогресс цели по заметкам">${[0,50,100].map(v=>`<line class="gr" x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" vector-effect="non-scaling-stroke"/>`).join('')}<path class="ln" d="${d}" vector-effect="non-scaling-stroke"/>${N.map(n=>`<circle class="dt" cx="${x(n.t).toFixed(1)}" cy="${y(n.p).toFixed(1)}" r="3"/>`).join('')}</svg><div class="axis"><span>${new Date(t0).toLocaleDateString('ru',{day:'numeric',month:'short'})}</span><span>сейчас ${N[N.length-1].p}%</span></div>`}
-function openGoal(id){gsel=id;$('#gntext').value='';$('#gmin').value='';$('#gmday').value=TODAY();if(location.hash!=='#goals')location.hash='#goals';render();scrollTo(0,0)}
+function hpChart(g){
+  const mx=g.hp||600,E=log.filter(e=>e.k!=='boss'&&e.xp>0&&(e.gid===g.id||e.b===g.id)).sort((a,b)=>a.t-b.t);
+  if(!E.length)return'<p class="muted small" style="margin:0">Появится после первого удара.</p>';
+  const W=320,H=120,P=8,t0=Math.min(g.created||E[0].t,E[0].t),t1=Math.max(g.done||Date.now(),t0+864e5);
+  const x=t=>P+(t-t0)/(t1-t0)*(W-2*P),y=v=>H-16-(v/mx)*(H-28);
+  let hp=mx;const pts=[[t0,mx]];for(const e of E){hp=Math.max(0,hp-e.xp);pts.push([e.t,hp])}pts.push([t1,hp]);
+  const d=pts.map(([t,v],i)=>i?'H'+x(t).toFixed(1)+'V'+y(v).toFixed(1):'M'+x(t).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  return`<svg class="gprog" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Здоровье босса со временем">${[0,mx/2,mx].map(v=>`<line class="gr" x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" vector-effect="non-scaling-stroke"/>`).join('')}<path class="ln" d="${d}" vector-effect="non-scaling-stroke"/></svg><div class="axis"><span>${new Date(t0).toLocaleDateString('ru',{day:'numeric',month:'short'})}</span><span>осталось ${hp} HP</span></div>`}
+function openGoal(id){gsel=id;$('#gntext').value='';$('#gmin').value='';$('#gmday').value=TODAY();if(location.hash!=='#boss')location.hash='#boss';render();scrollTo(0,0)}
 $('#gback').onclick=()=>{gsel=null;render();scrollTo(0,0)};
 $('#gform').onsubmit=e=>{e.preventDefault();const n=$('#gname').value.trim();if(!n){$('#gname').focus();return}
-  const g={id:rid(),title:n,why:$('#gwhy').value.trim(),deadline:$('#gdl').value||'',wk:Math.max(0,Math.round(+$('#gwk').value||0)),created:Date.now(),done:null};
-  prof.goals.push(g);saveProf();['#gname','#gwhy','#gdl','#gwk'].forEach(k=>$(k).value='');toast('Цель добавлена');openGoal(g.id)};
+  const g={id:rid(),title:n,why:$('#gwhy').value.trim(),obs:$('#gobs').value.trim(),plan:$('#gplan').value.trim(),hp:+$('#ghp').value||600,deadline:$('#gdl').value||'',wk:Math.max(0,Math.round(+$('#gwk').value||0)),created:Date.now(),done:null};
+  prof.goals.push(g);saveProf();['#gname','#gwhy','#gobs','#gplan','#gdl','#gwk'].forEach(k=>$(k).value='');$('#ghp').value='600';toast('Босс вызван!','lv');openGoal(g.id)};
 $('#geform').onsubmit=e=>{e.preventDefault();const g=goalOf(gsel);if(!g)return;const n=$('#ge-n').value.trim();if(!n)return;
-  g.title=n;g.why=$('#ge-w').value.trim();g.deadline=$('#ge-d').value||'';g.wk=Math.max(0,Math.round(+$('#ge-k').value||0));saveProf();document.activeElement?.blur?.();render();toast('Сохранено')};
+  g.title=n;g.why=$('#ge-w').value.trim();g.obs=$('#ge-o').value.trim();g.plan=$('#ge-p').value.trim();g.deadline=$('#ge-d').value||'';g.wk=Math.max(0,Math.round(+$('#ge-k').value||0));g.hp=+$('#ge-h').value||g.hp||600;
+  saveProf();document.activeElement?.blur?.();render();toast('Сохранено')};
 $('#gmq').onclick=e=>{const b=e.target.closest('[data-gm]');if(b){$('#gmin').value=b.dataset.gm}};
 $('#gmadd').onclick=()=>{const g=goalOf(gsel),m=Math.round(+$('#gmin').value);if(!g)return;if(!(m>0&&m<=1440)){toast('Укажи минуты');$('#gmin').focus();return}
   const day=$('#gmday').value||TODAY();const xp=Math.round(m*0.8);
   addEntry({k:'goal',gid:g.id,m,xp,c:Math.round(m/5),s:'foc',n:g.title,t:day===TODAY()?Date.now():new Date(day+'T20:00').getTime()});$('#gmin').value=''};
-$('#gnp').oninput=()=>{$('#gpv').textContent=$('#gnp').value+'%'};
 $('#gnadd').onclick=()=>{const g=goalOf(gsel),text=$('#gntext').value.trim();if(!g)return;if(!text){$('#gntext').focus();return}
-  const n={id:rid(),gid:g.id,t:Date.now(),text,p:+$('#gnp').value};gnotes.push(n);recent.gnotes.set(n.id,Date.now());put('gnotes',n);$('#gntext').value='';
-  if(!log.some(e=>e.k==='gnote'&&e.gid===g.id&&dk(e.t)===TODAY()))addEntry({k:'gnote',gid:g.id,xp:5,c:1,s:'int',n:g.title});else{toast('Заметка сохранена');render()}};
+  const n={id:rid(),gid:g.id,t:Date.now(),text};gnotes.push(n);recent.gnotes.set(n.id,Date.now());put('gnotes',n);$('#gntext').value='';
+  if(!g.done&&!log.some(e=>e.k==='gnote'&&e.gid===g.id&&dk(e.t)===TODAY()))addEntry({k:'gnote',gid:g.id,xp:5,c:1,s:'int',n:g.title});else{toast('Заметка сохранена');render()}};
 $('#gtform').onsubmit=e=>{e.preventDefault();const g=goalOf(gsel),n=$('#gtt').value.trim();if(!g||!n)return;
   const c=prof.cats.find(x=>x.id==='proj')||prof.cats[0];saveTask({id:rid(),created:Date.now(),done:null,title:n,c:c?c.id:'',s:c?c.s:'int',p:4,due:'',r:'',g:g.id});$('#gtt').value='';$('#gtt').focus();render()};
 $('#gfocus').onclick=()=>{const g=goalOf(gsel);if(!g)return;if(timer.running){toast('Таймер уже идёт');location.hash='#focus';return}timer.task='g:'+g.id;keep();location.hash='#focus';render();$('#ptask').value='g:'+g.id};
-$('#gwin').onclick=e=>{const g=goalOf(gsel);if(!g||g.done)return;const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно? Нажми ещё раз';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Цель достигнута'}},3000);return}
-  delete b.dataset.sure;b.textContent='Цель достигнута';g.done=Date.now();saveProf();toast(`Цель «${g.title}» достигнута!`,'lv');addEntry({k:'goaldone',gid:g.id,xp:100,c:40,n:g.title})};
+$('#gwin').onclick=e=>{const g=goalOf(gsel);if(!g||g.done)return;const b=e.currentTarget,lbl='Добить босса';if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно? Нажми ещё раз';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=lbl}},3000);return}
+  delete b.dataset.sure;b.textContent=lbl;g.done=Date.now();saveProf();toast(`Босс «${g.title}» повержен! +100 XP`,'lv');addEntry({k:'boss',xp:100,c:50,n:g.title,bg:g.id})};
 $('#gdel').onclick=e=>{const g=goalOf(gsel);if(!g)return;const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Удалить'}},3000);return}
   delete b.dataset.sure;b.textContent='Удалить';prof.goals=prof.goals.filter(x=>x.id!==g.id);gnotes.filter(n=>n.gid===g.id).forEach(n=>drop('gnotes',n.id));gnotes=gnotes.filter(n=>n.gid!==g.id);
-  tasks.filter(t=>t.g===g.id).forEach(t=>saveTask({...t,g:''}));gsel=null;saveProf();render();toast('Цель удалена')};
+  tasks.filter(t=>t.g===g.id).forEach(t=>saveTask({...t,g:''}));gsel=null;saveProf();render();toast('Босс удалён')};
 
 /* ---------- strength ---------- */
 function exRow(x={}){const r=document.createElement('div');r.className='ex';
@@ -1133,9 +1136,8 @@ function render(){
   $('#k-coins').textContent=A.coins;$('#k-streak').textContent=A.streak;$('#k-freeze').textContent=A.freezes;$('#k-today').textContent=A.day[TODAY()]||0;
   $('#r-coins').textContent=A.coins+' монет';
   $('#stats').innerHTML=Object.entries(STATS).map(([k,n])=>{const s=lvl(A.stat[k],40,10);return`<div class="st" style="--c:${SC[k]}"><div class="row"><span>${n}</span><b>${s.L} ур.</b></div><div class="bar"><i style="width:${s.cur/s.need*100}%"></i></div></div>`}).join('');
-  const b=activeBoss();
-  $('#bossbox').innerHTML=b?`<h3>Босс: ${esc(b.name)}</h3><div class="bar"><i style="width:${Math.max(0,bossHp(b))/b.hp*100}%"></i></div><div class="small" style="margin-top:6px;color:#a7b0a9">${Math.max(0,bossHp(b))} / ${b.hp} HP</div>${b.obs?`<div class="small" style="margin-top:8px;color:#d6dcd7">Если ${esc(b.obs.toLowerCase())}, то ${esc(b.plan||'…')}</div>`:''}`:`<h3>Босса нет</h3><div class="small" style="color:#a7b0a9">Вызови босса на вкладке «Квесты»: большая цель, которую добивает весь твой опыт.</div>`;
-  $('#blist').innerHTML=prof.bosses.slice().reverse().map(b=>`<div class="li"><span>${esc(b.name)} <span class="muted small">${b.done?'повержен '+new Date(b.done).toLocaleDateString('ru'):Math.max(0,bossHp(b))+' / '+b.hp+' HP'}</span></span><button class="x" data-bdel="${esc(b.id)}">Убрать</button></div>`).join('');
+  const AB=prof.goals.filter(g=>!g.done);
+  $('#bossbox').innerHTML=AB.length?`<h3>${AB.length>1?'Боссы':'Босс'}</h3>`+AB.slice(0,3).map((g,i)=>`<a href="#boss" data-gopen="${esc(g.id)}" style="display:block;color:inherit;text-decoration:none;${i?'margin-top:12px':''}"><div class="row" style="justify-content:space-between;font-size:14px;margin-bottom:5px"><span>${esc(g.title)}</span><span style="color:#a7b0a9">${bossHp(g)} / ${g.hp||600} HP</span></div><div class="bar"><i style="width:${bossHp(g)/(g.hp||600)*100}%"></i></div></a>`).join('')+(AB[0].obs?`<div class="small" style="margin-top:10px;color:#d6dcd7">Если ${esc(AB[0].obs.toLowerCase())}, то ${esc(AB[0].plan||'…')}</div>`:''):`<h3>Босса нет</h3><div class="small" style="color:#a7b0a9">Вызови босса во вкладке «Квесты → Боссы»: большую цель, которую бьют время, помидоры и шаги к ней.</div>`;
   renderDay(A);renderTasks();renderEx();renderTrk();renderCmp(A);renderGoals();renderCats();
   const tf=log.filter(e=>e.k==='focus'&&dk(e.t)===TODAY());
   $('#f-today').textContent=tf.reduce((s,e)=>s+e.m,0);$('#f-count').textContent=tf.length;
@@ -1161,7 +1163,7 @@ function render(){
   bars('#c-f','#a-f',f14,k14.map(lab),Math.max(...f14));
   $('#mdots').innerHTML=k30.map(k=>{const m=days[k]?.mood;return m?`<i style="height:${m*20}%" title="${k}: ${MOODS[m-1]}"></i>`:`<i class="no" title="${k}: нет итога"></i>`}).join('');
   $('#a-m').innerHTML=`<span>${lab(k30[0])}</span><span>${lab(k30[29])}</span>`;
-  const KN={task:'Квест',workout:'Тренировка',focus:'Фокус',buy:'Покупка',boss:'Босс',habit:'Привычка',bonus:'Бонус',review:'Итог дня',freeze:'Заморозка',track:'Трекер',comeback:'Возвращение',goal:'Цель',gnote:'Заметка цели',goaldone:'Цель достигнута'};
+  const KN={task:'Квест',workout:'Тренировка',focus:'Фокус',buy:'Покупка',boss:'Босс',habit:'Привычка',bonus:'Бонус',review:'Итог дня',freeze:'Заморозка',track:'Трекер',comeback:'Возвращение',goal:'Удар по боссу',gnote:'Заметка',goaldone:'Босс',bossdone:'Босс'};
   const jl=log.slice().sort((a,b)=>b.t-a.t).slice(0,25);
   $('#journal').innerHTML=jl.length?jl.map(e=>`<div class="li"><span>${KN[e.k]||''}: ${esc(e.n||'')}<br><span class="muted small">${new Date(e.t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${e.xp?'+'+e.xp+' XP · ':''}${e.c>=0?'+':''}${e.c||0} монет</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Здесь будет история всего, что ты сделал.</p>';
   const fz=`<div class="rw fz"><b>Заморозка стрика</b><span class="small muted">Спасает стрик, если пропустишь день. Срабатывает сама. Можно держать до ${FREEZE.max}, сейчас ${A.freezes}.</span><span class="xp" style="text-align:left">${FREEZE.cost} монет</span><button class="pri" data-freeze ${A.coins<FREEZE.cost||A.freezes>=FREEZE.max?'disabled':''}>Купить</button></div>`;
@@ -1174,7 +1176,7 @@ function render(){
 }
 function fillTaskSelect(){const s=$('#ptask');if(document.activeElement===s)return;const v=s.value;const L=tasks.filter(t=>!t.done&&(!t.due||t.due<=addDays(TODAY(),1)));
   const G=prof.goals.filter(g=>!g.done);const want=timer.running?timer.task:v;
-  s.innerHTML='<option value="">Без привязки</option>'+(G.length?'<optgroup label="Цели">'+G.map(g=>`<option value="g:${esc(g.id)}">${esc(g.title)}</option>`).join('')+'</optgroup>':'')+(L.length?'<optgroup label="Квесты">'+L.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')+'</optgroup>':'');
+  s.innerHTML='<option value="">Без привязки</option>'+(G.length?'<optgroup label="Боссы">'+G.map(g=>`<option value="g:${esc(g.id)}">${esc(g.title)}</option>`).join('')+'</optgroup>':'')+(L.length?'<optgroup label="Квесты">'+L.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')+'</optgroup>':'');
   s.value=[...s.options].some(o=>o.value===want)?want:''}
 
 /* ---------- pomodoro ---------- */
@@ -1202,7 +1204,7 @@ async function finish(){
   clearInterval(tick);const m=timer.mode,len=prof.pomo[m];
   timer.running=false;timer.left=0;beep();
   if(m==='f'){const isG=(timer.task||'').startsWith('g:'),g=isG?goalOf(timer.task.slice(2)):null,t=isG?null:tasks.find(x=>x.id===timer.task);const xp=Math.round(len*0.8);
-    await addEntry({k:'focus',m:len,xp,c:Math.round(len/5),s:'foc',n:g?'Цель: '+g.title:t?t.title:'Сессия фокуса',tid:t?t.id:undefined,gid:g?g.id:undefined});
+    await addEntry({k:'focus',m:len,xp,c:Math.round(len/5),s:'foc',n:g?'Босс: '+g.title:t?t.title:'Сессия фокуса',tid:t?t.id:undefined,gid:g?g.id:undefined});
     const n=log.filter(e=>e.k==='focus'&&dk(e.t)===TODAY()).length;timer.mode=n%4===0?'l':'s';
   }else timer.mode='f';
   keep();drawTimer();
@@ -1238,9 +1240,6 @@ $('#wform').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('#wmin').value
 };
 
 /* ---------- other forms ---------- */
-$('#bform').onsubmit=e=>{e.preventDefault();const n=$('#bname').value.trim();if(!n)return;
-  if(activeBoss()){toast('Сначала победи или убери текущего босса');return}
-  prof.bosses.push({id:rid(),name:n,hp:+$('#bhp').value,created:Date.now(),obs:$('#bobs').value.trim(),plan:$('#bplan').value.trim()});$('#bname').value='';$('#bobs').value='';$('#bplan').value='';saveProf();render()};
 $('#rform').onsubmit=e=>{e.preventDefault();const n=$('#rname').value.trim(),c=Math.round(+$('#rcost').value);if(!n||!(c>0)){toast('Нужны название и цена');return}
   prof.rewards.push({id:rid(),name:n,cost:c});$('#rname').value='';$('#rcost').value='';saveProf();render()};
 const SUG=[['Серия сериала',60],['Час игр',100],['Вкусный кофе',80],['Заказать еду',250],['Утро без будильника',150],['Новая книга',400]];
@@ -1273,13 +1272,12 @@ document.addEventListener('click',e=>{
   else if(el=g('freeze')){const A=agg();if(A.coins>=FREEZE.cost&&A.freezes<FREEZE.max){addEntry({k:'freeze',c:-FREEZE.cost,xp:0,n:'Заморозка стрика'});toast('Заморозка куплена','lv')}}
   else if(el=g('buy')){const r=prof.rewards.find(x=>x.id===el.dataset.buy);if(r&&agg().coins>=r.cost){addEntry({k:'buy',c:-r.cost,xp:0,n:r.name});toast(`Куплено: ${r.name}. Наслаждайся!`,'lv')}}
   else if(el=g('rdel')){prof.rewards=prof.rewards.filter(x=>x.id!==el.dataset.rdel);saveProf();render()}
-  else if(el=g('bdel')){prof.bosses=prof.bosses.filter(x=>x.id!==el.dataset.bdel);saveProf();render()}
   else if(el=g('sug')){const[n,c]=SUG[+el.dataset.sug];$('#rname').value=n;$('#rcost').value=c;$('#rname').focus()}
 });
 
 /* ---------- routing ---------- */
-const VIEWS=['today','quests','goals','focus','train','track','progress','rewards','setup'];
-const PROF=['progress','rewards','setup'],QG=['quests','goals','focus'];
+const VIEWS=['today','quests','boss','focus','train','track','progress','rewards','setup'];
+const PROF=['progress','rewards','setup'],QG=['quests','boss','focus'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';const pf=PROF.includes(v),qg=QG.includes(v);
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v||(pf&&a.dataset.t==='progress')||(qg&&a.dataset.t==='quests')));
@@ -1309,7 +1307,7 @@ function merge(coll,remote,local){const ids=new Set(remote.map(e=>e.id));const r
     const to=setTimeout(()=>{$('#dbstate').textContent='Сохранённые данные загружаются дольше обычного…'},10000);
     db.doc(base+'/profile').onSnapshot(s=>{
       if(s.exists){const p=s.data();prof=Object.assign(JSON.parse(JSON.stringify(DEF)),p);prof.pomo=Object.assign({},DEF.pomo,p.pomo);
-        prof.rewards=(p.rewards||[]).map(r=>({...r}));prof.bosses=(p.bosses||[]).map(b=>({...b}));prof.habits=(p.habits||[]).map(h=>({...h}));prof.trackers=(p.trackers||[]).map(t=>({...t}));prof.goals=(p.goals||[]).map(g=>({...g}));prof.cats=(p.cats||CATS0).map(c=>({...c}));profReady=true}
+        prof.rewards=(p.rewards||[]).map(r=>({...r}));prof.bosses=(p.bosses||[]).map(b=>({...b}));prof.habits=(p.habits||[]).map(h=>({...h}));prof.trackers=(p.trackers||[]).map(t=>({...t}));prof.goals=(p.goals||[]).map(g=>({...g,hp:g.hp||600}));if(p.bosses?.length){for(const b of p.bosses)if(!prof.goals.some(g=>g.id===b.id))prof.goals.push({id:b.id,title:b.name,why:'',obs:b.obs||'',plan:b.plan||'',hp:b.hp||600,deadline:'',wk:0,created:b.created||Date.now(),done:b.done||null});prof.bosses=[];setTimeout(saveProf)}prof.cats=(p.cats||CATS0).map(c=>({...c}));profReady=true}
       else if(!s.metadata?.fromCache)profReady=true;
       clearTimeout(to);$('#dbstate').textContent='Данные хранятся на этом устройстве. Время от времени делай резервную копию.';render()
     },err=>{console.error(err);$('#dbstate').textContent='Не удалось загрузить настройки.'});
