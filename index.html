@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Life Quest</title>
-<meta name="claude:search" content="Игровой трекер жизни: квесты с опытом, уровнями и монетами, привычки с отметками по дням, план дня из трёх главных задач с двойным опытом и вечерний итог с настроением. Помодоро-таймер, журнал тренировок с кардио и силовыми по упражнениям, личные рекорды, свои трекеры веса, сна и чего угодно с графиками и сравнением неделя к неделе, заморозка стрика, боссы, ачивки и магазин наград. Похоже на Habitica, в спокойном графитово-шалфейном стиле.">
+<meta name="claude:search" content="Игровой трекер жизни: квесты по категориям с дневной шкалой выполнения, привычки с отметками по дням, вечерний итог с настроением. Помодоро-таймер, журнал тренировок с кардио и силовыми по упражнениям, личные рекорды, свои трекеры веса, сна и чего угодно с графиками и сравнением неделя к неделе, заморозка стрика, боссы, ачивки и магазин наград. Похоже на Habitica, в спокойном графитово-шалфейном стиле.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -156,6 +156,10 @@ body.prof #hero{display:block}
 @media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpis div{border-top:1px solid rgba(255,255,255,.14);padding-top:8px}
 .kpis b{display:block;font:600 24px/1.1 "Inter Tight",sans-serif}
+.dsp{font:700 28px/1 "Inter Tight",sans-serif;color:var(--sage)}
+.dsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;margin-top:10px;font-size:14px}
+.dsr b{font-weight:600;font-variant-numeric:tabular-nums}.dsr .pb{grid-column:1/-1;margin:0;height:6px}.dsr .pb i{background:var(--c,var(--sage))}
+.me b{font-size:13px}
 .kpis span{font-size:13px;color:#a7b0a9}
 .boss{margin-top:18px;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
 .boss h3{margin:0 0 8px;font-size:15px}
@@ -392,7 +396,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
 <body>
 
 <header id="top"><div class="tw">
-  <a href="#progress" class="me" aria-label="Профиль"><b id="t-lv">1</b><span><span class="tl">Уровень <span id="t-lv2">1</span></span><span class="tb"><i id="t-bar"></i></span></span></a>
+  <a href="#progress" class="me" aria-label="Профиль"><b id="t-lv">0%</b><span><span class="tl">Сегодня <span id="t-lv2"></span></span><span class="tb"><i id="t-bar"></i></span></span></a>
   <span class="chip" title="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span id="t-coins">0</span></span>
   <span class="chip" title="Дней подряд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2-4.6.2 1.6 1 2.6 2 2.6-1-3 .2-5.8 1-8z"/></svg><span id="t-streak">0</span></span>
 </div></header>
@@ -401,16 +405,16 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
   <div class="hw">
     <div>
       <div class="row" style="justify-content:space-between">
-        <span style="font-weight:600;color:#a7b0a9">Персонаж</span>
+        <span style="font-weight:600;color:#a7b0a9">Сегодня</span>
         <button id="inst">Установить как приложение</button>
       </div>
-      <div class="lvl" style="margin-top:18px"><b id="lv">1</b><span>уровень<br><span id="lvxp">0 / 100 XP до следующего</span></span></div>
+      <div class="lvl" style="margin-top:18px"><b id="lv">0%</b><span>день выполнен<br><span id="lvxp"></span></span></div>
       <div class="bar" style="margin-top:14px"><i id="lvbar" style="width:0"></i></div>
       <div class="kpis">
         <div><b id="k-coins">0</b><span>монет</span></div>
         <div><b id="k-streak">0</b><span>дней подряд</span></div>
         <div><b id="k-freeze">0</b><span>заморозок</span></div>
-        <div><b id="k-today">0</b><span>XP сегодня</span></div>
+        <div><b id="k-today">0</b><span>минут фокуса сегодня</span></div>
       </div>
       <div class="boss" id="bossbox"></div>
     </div>
@@ -423,6 +427,11 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
 <section data-v="today">
   <h2 id="dtitle">Сегодня</h2>
   <div id="alerts"></div>
+  <div class="box" id="dsbox" style="margin-bottom:24px">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">День выполнен</h3><b class="dsp" id="dspct">0%</b></div>
+    <div id="dsrows"></div>
+    <p class="muted small" style="margin:10px 0 0">Шкала — среднее по строкам. Цели фокуса и движения на день меняются в Профиль → Настройка.</p>
+  </div>
   <div class="two">
     <div style="display:grid;gap:24px">
       <div class="box">
@@ -441,7 +450,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
           <label>Чем порадую себя во время <input id="hbun" placeholder="любимый подкаст, только в это время" autocomplete="off"></label>
           <button>Добавить привычку</button>
         </form>
-        <p class="muted small" style="margin:8px 0 0">Отметка даёт 8 XP и 2 монеты. Один пропуск не обнуляет серию — главное, не пропускать два дня подряд. Полоска показывает путь к автоматизму: в среднем около 66 дней.</p>
+        <p class="muted small" style="margin:8px 0 0">Отметка даёт 2 монеты. Один пропуск не обнуляет серию — главное, не пропускать два дня подряд. Полоска показывает путь к автоматизму: в среднем около 66 дней.</p>
       </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">Трекеры сегодня</h3><a href="#track" class="x" style="display:flex;align-items:center;text-decoration:none">Записать</a></div>
@@ -490,7 +499,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
         <button data-f="today" class="on">Сегодня</button><button data-f="soon">Скоро</button><button data-f="nodate">Без срока</button><button data-f="done">Готово</button>
       </div>
       <div id="tlist"></div>
-      <p class="muted small">Срочно даёт 40 XP, высокая важность — 25, средняя — 15, обычная — 10. Просроченные дают на 20% меньше. Закрой все квесты дня (от трёх) — бонус +30 XP.</p>
+      <p class="muted small">Закрытые квесты двигают шкалу дня. Закрой все квесты дня (от трёх) — бонус +10 монет.</p>
     </div>
   </div>
 </section>
@@ -522,7 +531,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
 <section data-v="boss">
   <div id="glv">
     <h2>Боссы</h2>
-    <p class="muted" style="margin:-6px 0 16px">Босс — это большая цель. Его бьёт всё, что ты для неё делаешь: время, помидоры, шаги-квесты и заметки. Когда здоровье кончится — победа: +100 XP и +50 монет.</p>
+    <p class="muted" style="margin:-6px 0 16px">Босс — это большая цель. Его бьёт всё, что ты для неё делаешь: время, помидоры, шаги-квесты и заметки. Когда здоровье кончится — победа: +50 монет.</p>
     <div class="gcards" id="gcards"></div>
     <div class="box" style="margin-top:20px;max-width:640px">
       <h3>Вызвать босса</h3>
@@ -552,7 +561,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
           <div class="chips" style="margin:0 0 10px" id="gmq"><button type="button" data-gm="15">15 мин</button><button type="button" data-gm="30">30 мин</button><button type="button" data-gm="60">1 час</button><button type="button" data-gm="120">2 часа</button></div>
           <div class="row"><input id="gmin" type="number" min="1" inputmode="numeric" placeholder="минут" style="flex:1 1 100px" aria-label="Минуты"><input id="gmday" type="date" style="flex:1 1 140px" aria-label="Дата"><button class="pri" id="gmadd" style="flex:1 1 120px">Записать</button></div>
           <button id="gfocus" style="width:100%;margin-top:10px">Запустить помодоро на этого босса</button>
-          <p class="muted small" style="margin:8px 0 0">Каждая минута — 0.8 урона и столько же XP к Фокусу. Помидоры, запущенные на босса, засчитываются сами.</p>
+          <p class="muted small" style="margin:8px 0 0">Каждая минута — 0.8 урона. Помидоры, запущенные на босса, засчитываются сами.</p>
         </div>
         <div class="box">
           <h3>Заметка: насколько я ближе</h3>
@@ -572,7 +581,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
           <h3>Шаги к победе</h3>
           <div id="gtasks"></div>
           <form class="qrow" id="gtform" style="margin-top:10px" autocomplete="off"><input id="gtt" placeholder="Следующий шаг" enterkeyhint="next" aria-label="Шаг"><button class="pri">Добавить</button></form>
-          <p class="muted small" style="margin:6px 0 0">Шаги — обычные квесты, привязанные к боссу. Они видны и во вкладке «Квесты», а их XP бьёт босса.</p>
+          <p class="muted small" style="margin:6px 0 0">Шаги — обычные квесты, привязанные к боссу. Они видны и во вкладке «Квесты», и каждый закрытый шаг бьёт босса.</p>
         </div>
         <div class="box">
           <h3>Дневник</h3>
@@ -609,11 +618,18 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
       <div class="chips" id="pchips" style="margin:0;justify-content:center"></div>
       <label>Над чем работаешь<select id="ptask"><option value="">Без привязки</option></select></label>
       <div class="row"><button class="pri" id="pgo" style="flex:1">Старт</button><button id="preset">Сброс</button></div>
-      <p class="muted small" style="margin:0">Каждая минута фокуса даёт 0.8 XP к Фокусу. Сессия засчитывается, только если таймер дошёл до конца.</p>
+      <p class="muted small" style="margin:0">Сессия засчитывается, когда таймер дошёл до конца. Работал без таймера — внеси время ниже.</p>
       <div class="fig" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0">
         <div><b id="f-today">0</b><span>минут фокуса сегодня</span></div>
         <div><b id="f-count">0</b><span>помидоров сегодня</span></div>
       </div>
+      <form class="form" id="mfform" style="gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:14px" autocomplete="off">
+        <h3 style="margin:0">Внести без таймера</h3>
+        <div class="chips" id="mfchips" style="margin:0"><button type="button" data-mf="30">30 мин</button><button type="button" data-mf="60">1 ч</button><button type="button" data-mf="90">1,5 ч</button><button type="button" data-mf="120">2 ч</button></div>
+        <div class="row"><input id="mfmin" type="number" min="1" max="720" inputmode="numeric" placeholder="Минут" aria-label="Минут" style="flex:1 1 90px"><select id="mfday" aria-label="Когда" style="flex:1 1 120px"><option value="0">сегодня</option><option value="-1">вчера</option><option value="-2">позавчера</option></select></div>
+        <label>Над чем<select id="mftask"><option value="">Без привязки</option></select></label>
+        <button class="pri">Записать</button>
+      </form>
     </div>
   </div>
 </section>
@@ -697,19 +713,19 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
     <div id="cmp"></div>
   </div>
   <div class="fig">
-    <div><b id="s-xp">0</b><span>XP всего</span></div>
+    <div><b id="s-xp">0</b><span>средний день за неделю, %</span></div>
     <div><b id="s-tasks">0</b><span>квестов выполнено</span></div>
     <div><b id="s-focus">0</b><span>часов в фокусе</span></div>
     <div><b id="s-best">0</b><span>лучший стрик, дней</span></div>
   </div>
   <div class="panel"><h3>Активность за 20 недель</h3><div class="heat" id="heat"></div><div class="lg"><span style="--c:var(--ice)"><i></i>день спасён заморозкой</span></div></div>
-  <div class="panel"><h3>Опыт по дням, последние 30</h3><div class="cols" id="c-xp"></div><div class="axis" id="a-xp"></div></div>
+  <div class="panel"><h3>Выполнение дня, %, последние 30</h3><div class="cols" id="c-xp"></div><div class="axis" id="a-xp"></div></div>
   <div class="two">
     <div class="panel"><h3>Тренировки по неделям, минуты</h3><div class="cols" id="c-w" style="--c:var(--end)"></div><div class="axis" id="a-w"></div><div class="lg"><span style="--c:var(--end)"><i></i>кардио</span><span style="--c:var(--str)"><i></i>силовые</span></div></div>
     <div class="panel"><h3>Фокус по дням, минуты</h3><div class="cols" id="c-f" style="--c:var(--foc)"></div><div class="axis" id="a-f"></div></div>
   </div>
   <div class="panel"><h3>Настроение, последние 30 дней</h3><div class="dots" id="mdots"></div><div class="axis" id="a-m"></div></div>
-  <div class="panel"><h3>Журнал</h3><p class="muted small" style="margin-top:0">Удаление записи отменяет её опыт и монеты.</p><div id="journal"></div></div>
+  <div class="panel"><h3>Журнал</h3><p class="muted small" style="margin-top:0">Удаление записи отменяет её и монеты за неё.</p><div id="journal"></div></div>
 </section>
 
 <section data-v="rewards">
@@ -734,6 +750,8 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
       <label>Фокус, мин<input id="p-f" type="number" min="5" max="120" inputmode="numeric"></label>
       <label>Перерыв, мин<input id="p-s" type="number" min="1" max="60" inputmode="numeric"></label>
       <label>Длинный перерыв, мин<input id="p-l" type="number" min="5" max="60" inputmode="numeric"></label>
+      <label>Цель фокуса в день, мин<input id="d-foc" type="number" min="10" max="900" inputmode="numeric"></label>
+      <label>Цель движения в день, мин<input id="d-move" type="number" min="0" max="600" inputmode="numeric"></label>
     </div>
     <button class="pri" id="savecfg">Сохранить</button>
     <p class="muted small" id="dbstate" style="margin:0"></p>
@@ -814,7 +832,7 @@ const INT=[0.8,1.2,1.6];
 const MOODS=['Плохо','Так себе','Нормально','Хорошо','Отлично'];
 const FREEZE={cost:150,max:2};
 const CATS0=[{id:'work',name:'Работа',s:'int'},{id:'proj',name:'Проекты',s:'int'},{id:'study',name:'Учёба',s:'int'},{id:'home',name:'Дом',s:'ord'},{id:'health',name:'Здоровье',s:'end'},{id:'life',name:'Личное',s:'ord'},{id:'shop',name:'Покупки',s:'ord'}];
-const DEF={rewards:[],bosses:[],habits:[],trackers:[],goals:[],cats:CATS0,cardioGoal:150,strengthGoal:2,pomo:{f:25,s:5,l:15}};
+const DEF={rewards:[],bosses:[],habits:[],trackers:[],goals:[],cats:CATS0,cardioGoal:150,strengthGoal:2,pomo:{f:25,s:5,l:15},dayFocus:120,dayMove:30};
 
 let db=null,desk=null,base='';
 let log=[],tasks=[],days={},vals=[],gnotes=[];
@@ -833,7 +851,7 @@ function agg(){
     const d=dk(e.t);
     if(e.k!=='buy'&&e.k!=='freeze')A.day[d]=(A.day[d]||0)+(e.xp||0);
     if(e.k==='task'||(e.k==='workout'&&e.tid)){A.tasks++;if(new Date(e.t).getHours()<10)A.early++}
-    if(e.k==='focus'){A.focus+=e.m||0;A.pomos++}
+    if(e.k==='focus'){A.focus+=e.m||0;if(!e.man)A.pomos++}
     if(e.k==='habit')A.habits++;
     if(e.k==='bonus')A.plans++;
     if(e.k==='workout'){A.workouts++;if(e.sub==='cardio'){A.cardio+=e.m||0;A.km+=e.km||0}else A.strength++;A.best=Math.max(A.best,e.m||0)}
@@ -855,7 +873,7 @@ function agg(){
     else run=0;
     best=Math.max(best,run);
   }
-  A.streak=run;A.bestStreak=best;A.freezes=inv;A.level=lvl(A.xp,100,25).L;
+  A.streak=run;A.bestStreak=best;A.freezes=inv;
   return A;
 }
 function weekStart(d){d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
@@ -880,8 +898,6 @@ const ACH=[
  ['Железо','20 силовых',A=>A.strength,20],
  ['Охотник','Победи первого босса',A=>A.bosses,1],
  ['Гроза боссов','5 боссов',A=>A.bosses,5],
- ['Пятый уровень','Достигни 5 уровня',A=>A.level,5],
- ['Десятый уровень','Достигни 10 уровня',A=>A.level,10],
  ['Заслужил','Купи первую награду',A=>A.spent>0?1:0,1],
  ['Упорство','10 часов работы над боссами',A=>Math.floor(A.gmin/60),10],
 ];
@@ -896,13 +912,12 @@ async function addEntry(e){
   e.id=e.id||rid();e.t=e.t||Date.now();
   const before=agg();
   if(e.xp>0&&!['boss','bonus','comeback','review','goaldone'].includes(e.k)&&dk(e.t)===TODAY()&&!(before.day[TODAY()]>0)&&log.some(x=>x.xp>0)&&!(before.day[addDays(TODAY(),-1)]>0)&&!(before.day[addDays(TODAY(),-2)]>0)&&!before.frozen.has(addDays(TODAY(),-1))){
-    setTimeout(()=>{toast('С возвращением! Бонус +20 XP','lv');addEntry({k:'comeback',xp:20,c:5,n:'Возвращение после перерыва'})},600)}
+    setTimeout(()=>{toast('С возвращением! +5 монет','lv');addEntry({k:'comeback',xp:20,c:5,n:'Возвращение после перерыва'})},600)}
   log.push(e);recent.log.set(e.id,Date.now());put('log',e);
-  if(e.xp)toast(`+${e.xp} XP · ${e.c>=0?'+':''}${e.c} монет`);
+  if(e.xp&&!['comeback','boss','bonus'].includes(e.k))toast(e.c>0?`Засчитано · +${e.c} монет`:'Засчитано');
   const gb=e.gid&&e.xp>0&&e.k!=='boss'&&goalOf(e.gid);
-  if(gb&&!gb.done&&bossHp(gb)<=0){gb.done=Date.now();saveProf();toast(`Босс «${gb.title}» повержен! +100 XP`,'lv');await addEntry({k:'boss',xp:100,c:50,n:gb.title,bg:gb.id})}
+  if(gb&&!gb.done&&bossHp(gb)<=0){gb.done=Date.now();saveProf();toast(`Босс «${gb.title}» повержен! +50 монет`,'lv');await addEntry({k:'boss',xp:100,c:50,n:gb.title,bg:gb.id})}
   const after=agg();
-  if(after.level>before.level)toast(`Новый уровень: ${after.level}!`,'lv');
   const was=ACH.filter(a=>a[2](before)>=a[3]).length,now=ACH.filter(a=>a[2](after)>=a[3]);
   if(now.length>was)toast('Ачивка: '+now[now.length-1][0],'lv');
   render();return e.id;
@@ -922,7 +937,7 @@ function checkPlan(){
   const T=TODAY();if(tasks.some(t=>!t.done&&t.due&&t.due<=T))return;
   if(log.filter(e=>e.tid&&(e.k==='task'||e.k==='workout')&&dk(e.t)===T).length<3)return;
   if(log.some(e=>e.k==='bonus'&&dk(e.t)===T))return;
-  toast('Все квесты дня закрыты! +30 XP','lv');addEntry({k:'bonus',xp:30,c:10,n:'Все квесты дня закрыты'});
+  toast('Все квесты дня закрыты! +10 монет','lv');addEntry({k:'bonus',xp:30,c:10,n:'Все квесты дня закрыты'});
 }
 function renderAlerts(A){
   const T=TODAY(),dow=new Date().getDay(),out=[],ws=dk(weekStart(Date.now()));
@@ -931,7 +946,7 @@ function renderAlerts(A){
   const fresh=dow===1||new Date().getDate()===1||(A.streak===0&&A.bestStreak>0);
   if(!wg&&(fresh||dow===0||dow===2))out.push(`<div class="alert" style="--c:var(--int)"><b>${new Date().getDate()===1?'Новый месяц — новый старт':dow===1?'Новая неделя — новый старт':'Время для нового старта'}</b>Начала недель и месяцев — естественный момент обновиться. Назови одну главную цель на эту неделю:<form class="row" id="wgform" style="margin-top:8px"><input id="wgtext" placeholder="Например: 3 тренировки и сдать отчёт" style="flex:1" autocomplete="off"><button class="pri">Поставить</button></form></div>`);
   else if(wg)out.push(`<div class="alert"><b>Цель недели</b>${esc(wg)} <button class="x" data-wgclear style="min-height:28px">Изменить</button></div>`);
-  if(A.streak===0&&A.bestStreak>1&&!(A.day[T]>0)&&!(A.day[addDays(T,-2)]>0))out.push(`<div class="alert" style="--c:var(--end)"><b>Возвращайся — это нормально</b>Серия прервалась, но привычки не сгорают за один пропуск. Первое дело сегодня принесёт бонус возвращения +20 XP. Рекорд, который можно побить: ${A.bestStreak} дн.</div>`);
+  if(A.streak===0&&A.bestStreak>1&&!(A.day[T]>0)&&!(A.day[addDays(T,-2)]>0))out.push(`<div class="alert" style="--c:var(--end)"><b>Возвращайся — это нормально</b>Серия прервалась, но привычки не сгорают за один пропуск. Первое дело сегодня принесёт бонус возвращения +5 монет. Рекорд, который можно побить: ${A.bestStreak} дн.</div>`);
   $('#alerts').innerHTML=out.join('');
   const f=$('#wgform');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('#wgtext').value.trim();if(!t)return;prof.weekGoal={week:ws,text:t};saveProf();toast('Цель недели поставлена');render()};
 }
@@ -939,9 +954,22 @@ function habStreak(h,has){/* never miss twice: a single missed day keeps the run
   const T=TODAY();let k=has(h,T)?T:addDays(T,-1),n=0,gap=0;
   if(!has(h,k)){if(has(h,addDays(k,-1)))k=addDays(k,-1);else return 0}
   for(let i=0;i<4000;i++){if(has(h,k)){n++;gap=0}else{gap++;if(gap>1)break}k=addDays(k,-1)}return n}
+const DSM=new Map();
+function dayScore(k){if(DSM.has(k))return DSM.get(k);
+  const on=e=>dk(e.t)===k;
+  const done=log.filter(e=>e.tid&&(e.k==='task'||e.k==='workout')&&on(e)).length;
+  const open=tasks.filter(t=>!t.done&&t.due&&t.due<=k).length;
+  const fm=log.filter(e=>(e.k==='focus'||e.k==='goal')&&on(e)).reduce((s,e)=>s+(e.m||0),0);
+  const wm=log.filter(e=>e.k==='workout'&&on(e)).reduce((s,e)=>s+(e.m||0),0);
+  const H=prof.habits,hd=H.filter(h=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k)).length;
+  const P=[{n:'Квесты',v:done,g:done+open,u:'',c:'var(--sage)'},{n:'Фокус',v:fm,g:prof.dayFocus||120,u:'мин',c:'var(--foc)'},{n:'Привычки',v:hd,g:H.length,u:'',c:'var(--ord)'},{n:'Движение',v:wm,g:prof.dayMove||0,u:'мин',c:'var(--end)'}].filter(x=>x.g>0);
+  const pct=P.length?Math.round(P.reduce((s,x)=>s+Math.min(1,x.v/x.g),0)/P.length*100):0;
+  const r={pct,parts:P};DSM.set(k,r);return r}
 function renderDay(A){
   const T=TODAY(),d=dayDoc(T);
   renderAlerts(A);
+  {const S=dayScore(T);$('#dspct').textContent=S.pct+'%';
+    $('#dsrows').innerHTML=S.parts.map(x=>`<div class="dsr" style="--c:${x.c}"><span>${x.n}</span><b>${x.v} из ${x.g}${x.u?' '+x.u:''}</b><div class="pb"><i style="width:${Math.min(100,x.v/x.g*100)}%"></i></div></div>`).join('')||'<p class="muted" style="margin:8px 0 0">Добавь квест на сегодня или поставь цель фокуса — и шкала оживёт.</p>'}
   $('#dtitle').textContent=new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   const open=tasks.filter(t=>!t.done&&t.due&&t.due<=T).sort((a,b)=>(od(b)-od(a))||(a.p-b.p)||((a.created||0)-(b.created||0)));
   const doneE=log.filter(e=>e.tid&&(e.k==='task'||e.k==='workout')&&dk(e.t)===T).sort((a,b)=>b.t-a.t);
@@ -949,8 +977,8 @@ function renderDay(A){
   $('#dqcount').textContent=tot?`${doneE.length} из ${tot}`:'';
   $('#dqbar').style.width=tot?(doneE.length/tot*100)+'%':'0';
   const meta=t=>{const c=catOf(t),g=t.g&&goalOf(t.g);return[t.w?`<span class="tag s" style="--c:${t.w.sub==='cardio'?'var(--end)':'var(--str)'}">${wplan(t)}</span>`:'',od(t)?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:'',c?`<span class="tag s" style="--c:${SC[c.s]||SC.ord}">${esc(c.name)}</span>`:'',g?`<span class="tag s" style="--c:#d58a76">босс: ${esc(g.title)}</span>`:'',PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:'',t.r?`<span>повтор ${REP[t.r]}</span>`:''].join('')};
-  $('#dqlist').innerHTML=(open.length?open.map(t=>`<div class="dq"><button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button><div><div class="t">${esc(t.title)}</div><div class="m">${meta(t)}</div></div><span class="xp">+${taskXp(t)}</span></div>`).join(''):`<p class="muted" style="margin:6px 0">${doneE.length?'Всё на сегодня сделано. Красавчик!':'На сегодня квестов нет. Добавь первый выше.'}</p>`)
-    +(doneE.length?`<div class="dqh">Сделано</div>`+doneE.map(e=>{const t=tasks.find(x=>x.id===e.tid);const can=t&&t.last===e.id;return`<div class="dq ok">${can?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(e.n)}"></button>`:`<span class="chk" style="--pc:var(--sage);background:var(--sage);display:block"></span>`}<div><div class="t">${esc(e.qt||e.n)}</div>${e.k==='workout'?`<div class="m"><span>${esc(e.n)} · ${e.m} мин</span></div>`:''}</div><span class="xp">+${e.xp}</span></div>`}).join(''):'');
+  $('#dqlist').innerHTML=(open.length?open.map(t=>`<div class="dq"><button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button><div><div class="t">${esc(t.title)}</div><div class="m">${meta(t)}</div></div></div>`).join(''):`<p class="muted" style="margin:6px 0">${doneE.length?'Всё на сегодня сделано. Красавчик!':'На сегодня квестов нет. Добавь первый выше.'}</p>`)
+    +(doneE.length?`<div class="dqh">Сделано</div>`+doneE.map(e=>{const t=tasks.find(x=>x.id===e.tid);const can=t&&t.last===e.id;return`<div class="dq ok">${can?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(e.n)}"></button>`:`<span class="chk" style="--pc:var(--sage);background:var(--sage);display:block"></span>`}<div><div class="t">${esc(e.qt||e.n)}</div>${e.k==='workout'?`<div class="m"><span>${esc(e.n)} · ${e.m} мин</span></div>`:''}</div></div>`}).join(''):'');
   const tom=tasks.filter(t=>!t.done&&t.due===addDays(T,1)).length;
   $('#dqtom').textContent=tom?`Завтра: ${tom} ${tom%10===1&&tom%100!==11?'квест':tom%10>=2&&tom%10<=4&&(tom%100<10||tom%100>=20)?'квеста':'квестов'}`:'';
   // habits
@@ -964,7 +992,7 @@ function renderDay(A){
   // summary
   const te=log.filter(e=>dk(e.t)===T);
   const hd=log.filter(e=>e.k==='habit'&&e.day===T).length;
-  $('#sum').innerHTML=[[A.day[T]||0,'XP'],[te.filter(e=>e.k==='task').length,'квестов'],[te.filter(e=>e.k==='focus').reduce((s,e)=>s+e.m,0)+te.filter(e=>e.k==='workout').reduce((s,e)=>s+e.m,0),'минут фокуса и спорта'],[`${hd}/${H.length}`,'привычек']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#sum').innerHTML=[[dayScore(T).pct+'%','день'],[te.filter(e=>e.k==='task').length,'квестов'],[te.filter(e=>e.k==='focus').reduce((s,e)=>s+e.m,0)+te.filter(e=>e.k==='workout').reduce((s,e)=>s+e.m,0),'минут фокуса и спорта'],[`${hd}/${H.length}`,'привычек']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   if(document.activeElement!==$('#dnote')&&!$('#dnote').dataset.dirty)$('#dnote').value=d.note||'';
   mood=mood||d.mood||0;
   $('#moods').innerHTML=MOODS.map((m,i)=>`<button class="${mood===i+1?'on':''}" data-mood="${i+1}" aria-pressed="${mood===i+1}">${m}</button>`).join('');
@@ -1013,7 +1041,7 @@ const goalOf=id=>prof.goals.find(g=>g.id===id);
 function qRow(t){const p=inPlan(t.id),c=catOf(t),g=t.g&&goalOf(t.g);return`<div class="q ${t.done?'done':''}">
     ${t.done?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(t.title)}"></button>`:`<button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button>`}
     <div><div class="t">${esc(t.title)}</div><div class="m">${p&&!t.done?'<span class="tag pl">план дня</span>':''}${t.done||filter==='done'?`<span class="tag s" style="--c:${SC[t.s]||SC.ord}">${esc(c?c.name:STATS[t.s]||STATS.ord)}</span>`:''}${g?`<span class="tag s" style="--c:#d58a76">босс: ${esc(g.title)}</span>`:''}${od(t)&&!t.done?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:t.due&&!t.done?`<span class="tag">${dueLabel(t.due)}</span>`:''}${PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:''}${t.r?`<span>повтор ${REP[t.r]}</span>`:''}</div></div>
-    <div><div class="xp">${t.done?'':'+'+taskXp(t)+' XP'}</div><div class="acts">${t.done?'':`<button class="x" data-edit="${esc(t.id)}">Изменить</button>`}<button class="x" data-tdel="${esc(t.id)}">Удалить</button></div></div></div>`}
+    <div><div class="acts">${t.done?'':`<button class="x" data-edit="${esc(t.id)}">Изменить</button>`}<button class="x" data-tdel="${esc(t.id)}">Удалить</button></div></div></div>`}
 function renderTasks(){
   const L=visible();
   const empty={today:'На сегодня всё чисто. Добавь квест или загляни во вкладку «Скоро».',soon:'На ближайший месяц ничего не запланировано.',nodate:'Квестов без срока нет.',done:'Здесь появятся выполненные квесты.'}[filter];
@@ -1158,7 +1186,7 @@ $('#gtform').onsubmit=e=>{e.preventDefault();const g=goalOf(gsel),n=$('#gtt').va
   const c=prof.cats.find(x=>x.id==='proj')||prof.cats[0];saveTask({id:rid(),created:Date.now(),done:null,title:n,c:c?c.id:'',s:c?c.s:'int',p:4,due:'',r:'',g:g.id});$('#gtt').value='';$('#gtt').focus();render()};
 $('#gfocus').onclick=()=>{const g=goalOf(gsel);if(!g)return;if(timer.running){toast('Таймер уже идёт');location.hash='#focus';return}timer.task='g:'+g.id;keep();location.hash='#focus';render();$('#ptask').value='g:'+g.id};
 $('#gwin').onclick=e=>{const g=goalOf(gsel);if(!g||g.done)return;const b=e.currentTarget,lbl='Добить босса';if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно? Нажми ещё раз';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=lbl}},3000);return}
-  delete b.dataset.sure;b.textContent=lbl;g.done=Date.now();saveProf();toast(`Босс «${g.title}» повержен! +100 XP`,'lv');addEntry({k:'boss',xp:100,c:50,n:g.title,bg:g.id})};
+  delete b.dataset.sure;b.textContent=lbl;g.done=Date.now();saveProf();toast(`Босс «${g.title}» повержен! +50 монет`,'lv');addEntry({k:'boss',xp:100,c:50,n:g.title,bg:g.id})};
 $('#gdel').onclick=e=>{const g=goalOf(gsel);if(!g)return;const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Удалить'}},3000);return}
   delete b.dataset.sure;b.textContent='Удалить';prof.goals=prof.goals.filter(x=>x.id!==g.id);gnotes.filter(n=>n.gid===g.id).forEach(n=>drop('gnotes',n.id));gnotes=gnotes.filter(n=>n.gid!==g.id);
   tasks.filter(t=>t.g===g.id).forEach(t=>saveTask({...t,g:''}));gsel=null;saveProf();render();toast('Босс удалён')};
@@ -1244,9 +1272,9 @@ function renderCmp(A){
   const inR=(k,a,b)=>k>=a&&k<=b;
   const sumLog=(f,a,b)=>log.filter(e=>f(e)&&inR(dk(e.t),a,b));
   const M=[
-    ['Опыт','XP',(a,b)=>Object.entries(A.day).filter(([k])=>inR(k,a,b)).reduce((s,[,v])=>s+v,0),'up'],
+    ['Средний день','%',(a,b)=>{let n=0,s=0;for(let k=a;k<=b;k=addDays(k,1)){s+=dayScore(k).pct;n++}return n?s/n:null},'up'],
     ['Квесты','',(a,b)=>sumLog(e=>e.k==='task',a,b).length,'up'],
-    ['Фокус','мин',(a,b)=>sumLog(e=>e.k==='focus',a,b).reduce((s,e)=>s+e.m,0),'up'],
+    ['Фокус','мин',(a,b)=>sumLog(e=>e.k==='focus'||e.k==='goal',a,b).reduce((s,e)=>s+e.m,0),'up'],
     ['Кардио','мин',(a,b)=>sumLog(e=>e.k==='workout'&&e.sub==='cardio',a,b).reduce((s,e)=>s+e.m,0),'up'],
     ['Силовые','',(a,b)=>sumLog(e=>e.k==='workout'&&e.sub==='strength',a,b).length,'up'],
     ['Привычки','отметок',(a,b)=>log.filter(e=>e.k==='habit'&&inR(e.day,a,b)).length,'up'],
@@ -1268,56 +1296,63 @@ function bars(el,ax,vals,labels,max,vals2){
   $(ax).innerHTML=`<span>${esc(labels[0])}</span><span>${esc(labels[labels.length-1])}</span>`;
 }
 function render(){
-  const A=agg(),L=lvl(A.xp,100,25);
-  $('#lv').textContent=L.L;$('#lvxp').textContent=`${L.cur} / ${L.need} XP до следующего`;
-  $('#lvbar').style.width=(L.cur/L.need*100)+'%';
-  $('#t-lv').textContent=L.L;$('#t-lv2').textContent=L.L;$('#t-bar').style.width=(L.cur/L.need*100)+'%';$('#t-coins').textContent=A.coins;$('#t-streak').textContent=A.streak;
-  $('#k-coins').textContent=A.coins;$('#k-streak').textContent=A.streak;$('#k-freeze').textContent=A.freezes;$('#k-today').textContent=A.day[TODAY()]||0;
+  DSM.clear();const A=agg(),S=dayScore(TODAY()),sq=S.parts.find(x=>x.n==='Квесты');
+  const fmT=log.filter(e=>(e.k==='focus'||e.k==='goal')&&dk(e.t)===TODAY()).reduce((s,e)=>s+(e.m||0),0);
+  $('#lv').textContent=S.pct+'%';$('#lvxp').textContent=sq?`квестов ${sq.v} из ${sq.g}`:'квестов на сегодня нет';
+  $('#lvbar').style.width=S.pct+'%';
+  $('#t-lv').textContent=S.pct+'%';$('#t-lv2').textContent=sq?`· ${sq.v}/${sq.g}`:'';$('#t-bar').style.width=S.pct+'%';$('#t-coins').textContent=A.coins;$('#t-streak').textContent=A.streak;
+  $('#k-coins').textContent=A.coins;$('#k-streak').textContent=A.streak;$('#k-freeze').textContent=A.freezes;$('#k-today').textContent=fmT;
   $('#r-coins').textContent=A.coins+' монет';
-  $('#stats').innerHTML=Object.entries(STATS).map(([k,n])=>{const s=lvl(A.stat[k],40,10);return`<div class="st" style="--c:${SC[k]}"><div class="row"><span>${n}</span><b>${s.L} ур.</b></div><div class="bar"><i style="width:${s.cur/s.need*100}%"></i></div></div>`}).join('');
+  $('#stats').innerHTML=S.parts.map(x=>`<div class="st" style="--c:${x.c}"><div class="row"><span>${x.n}</span><b>${x.v} из ${x.g}${x.u?' '+x.u:''}</b></div><div class="bar"><i style="width:${Math.min(100,x.v/x.g*100)}%"></i></div></div>`).join('');
   const AB=prof.goals.filter(g=>!g.done);
   $('#bossbox').innerHTML=AB.length?`<h3>${AB.length>1?'Боссы':'Босс'}</h3>`+AB.slice(0,3).map((g,i)=>`<a href="#boss" data-gopen="${esc(g.id)}" style="display:block;color:inherit;text-decoration:none;${i?'margin-top:12px':''}"><div class="row" style="justify-content:space-between;font-size:14px;margin-bottom:5px"><span>${esc(g.title)}</span><span style="color:#a7b0a9">${bossHp(g)} / ${g.hp||600} HP</span></div><div class="bar"><i style="width:${bossHp(g)/(g.hp||600)*100}%"></i></div></a>`).join('')+(AB[0].obs?`<div class="small" style="margin-top:10px;color:#d6dcd7">Если ${esc(AB[0].obs.toLowerCase())}, то ${esc(AB[0].plan||'…')}</div>`:''):`<h3>Босса нет</h3><div class="small" style="color:#a7b0a9">Вызови босса во вкладке «Квесты → Боссы»: большую цель, которую бьют время, помидоры и шаги к ней.</div>`;
   renderDay(A);renderTasks();renderEx();renderTrk();renderCmp(A);renderGoals();renderCats();renderWQ();
   const tf=log.filter(e=>e.k==='focus'&&dk(e.t)===TODAY());
-  $('#f-today').textContent=tf.reduce((s,e)=>s+e.m,0);$('#f-count').textContent=tf.length;
+  $('#f-today').textContent=fmT;$('#f-count').textContent=tf.filter(e=>!e.man).length;
   const ws=weekStart(Date.now()).getTime(),wk=log.filter(e=>e.k==='workout'&&e.t>=ws);
   const cm=wk.filter(e=>e.sub==='cardio').reduce((s,e)=>s+e.m,0),sc=wk.filter(e=>e.sub==='strength').length;
   $('#g1t').textContent=`${cm} / ${prof.cardioGoal} мин`;$('#g1').style.width=Math.min(100,cm/prof.cardioGoal*100)+'%';
   $('#g2t').textContent=`${sc} / ${prof.strengthGoal}`;$('#g2').style.width=Math.min(100,sc/prof.strengthGoal*100)+'%';
   $('#w-tot').textContent=(A.cardio/60).toFixed(1);$('#w-km').textContent=Math.round(A.km*10)/10;$('#w-str').textContent=A.strength;$('#w-best').textContent=A.best;
   const wl=log.filter(e=>e.k==='workout').sort((a,b)=>b.t-a.t).slice(0,8);
-  $('#wlist').innerHTML=wl.length?wl.map(e=>`<div class="li"><span>${e.qt?esc(e.qt)+' · ':''}${esc(e.n)} · ${e.m} мин${e.km?' · '+e.km+' км':''}${e.note?' · '+esc(e.note):''}${e.ex?.length?'<br><span class="small">'+e.ex.map(x=>`${esc(x.n)} ${esc(x.s||'?')}×${esc(x.r||'?')}${x.w?' · '+esc(x.w)+' кг':''}`).join('; ')+'</span>':''}<br><span class="muted small">${new Date(e.t).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})} · +${e.xp} XP</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Пока пусто. Запиши первую тренировку.</p>';
-  $('#s-xp').textContent=A.xp;$('#s-tasks').textContent=A.tasks;$('#s-focus').textContent=(A.focus/60).toFixed(1);$('#s-best').textContent=A.bestStreak;
-  const wkxp=Object.entries(A.day).filter(([k])=>k>addDays(TODAY(),-7)).reduce((s,[,v])=>s+v,0);
-  $('#ptitle').textContent=A.xp?`${wkxp} XP за последние 7 дней`:'Прогресс появится после первого квеста';
+  $('#wlist').innerHTML=wl.length?wl.map(e=>`<div class="li"><span>${e.qt?esc(e.qt)+' · ':''}${esc(e.n)} · ${e.m} мин${e.km?' · '+e.km+' км':''}${e.note?' · '+esc(e.note):''}${e.ex?.length?'<br><span class="small">'+e.ex.map(x=>`${esc(x.n)} ${esc(x.s||'?')}×${esc(x.r||'?')}${x.w?' · '+esc(x.w)+' кг':''}`).join('; ')+'</span>':''}<br><span class="muted small">${new Date(e.t).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})}</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Пока пусто. Запиши первую тренировку.</p>';
+  const avg7=Math.round([...Array(7)].map((_,i)=>dayScore(addDays(TODAY(),-i)).pct).reduce((a,b)=>a+b,0)/7);
+  $('#s-xp').textContent=avg7;$('#s-tasks').textContent=A.tasks;$('#s-focus').textContent=(A.focus/60).toFixed(1);$('#s-best').textContent=A.bestStreak;
+  $('#ptitle').textContent=log.length?`Средний день за неделю — ${avg7}%`:'Прогресс появится после первого квеста';
   const vals=Object.values(A.day).filter(v=>v>0).sort((a,b)=>a-b);const q=p=>vals[Math.floor(p*(vals.length-1))]||1;
   const hs=weekStart(Date.now());hs.setDate(hs.getDate()-19*7);const cells=[];
-  for(let k=dk(hs);k<=TODAY();k=addDays(k,1)){const v=A.day[k]||0;const l=A.frozen.has(k)?'f':!v?0:v<=q(.25)?1:v<=q(.5)?2:v<=q(.75)?3:4;cells.push(`<i data-l="${l}" title="${k}: ${v} XP"></i>`)}
+  for(let k=dk(hs);k<=TODAY();k=addDays(k,1)){const v=A.day[k]||0;const l=A.frozen.has(k)?'f':!v?0:v<=q(.25)?1:v<=q(.5)?2:v<=q(.75)?3:4;cells.push(`<i data-l="${l}" title="${k}"></i>`)}
   $('#heat').innerHTML=cells.join('');
   const k30=[...Array(30)].map((_,i)=>addDays(TODAY(),i-29)),lab=k=>fmtD(k,{day:'numeric',month:'short'});
-  bars('#c-xp','#a-xp',k30.map(k=>A.day[k]||0),k30.map(lab),Math.max(...k30.map(k=>A.day[k]||0)));
+  bars('#c-xp','#a-xp',k30.map(k=>dayScore(k).pct),k30.map(lab),100);
   const wc=[],wsn=[],wlb=[];for(let i=11;i>=0;i--){const s=weekStart(Date.now());s.setDate(s.getDate()-i*7);const e=s.getTime()+7*864e5;const en=log.filter(x=>x.k==='workout'&&x.t>=s&&x.t<e);wc.push(en.filter(x=>x.sub==='cardio').reduce((a,x)=>a+x.m,0));wsn.push(en.filter(x=>x.sub==='strength').reduce((a,x)=>a+x.m,0));wlb.push(s.toLocaleDateString('ru',{day:'numeric',month:'short'}))}
   bars('#c-w','#a-w',wc,wlb,Math.max(...wc.map((v,i)=>v+wsn[i])),wsn);
-  const k14=k30.slice(-14),f14=k14.map(k=>log.filter(e=>e.k==='focus'&&dk(e.t)===k).reduce((s,e)=>s+e.m,0));
+  const k14=k30.slice(-14),f14=k14.map(k=>log.filter(e=>(e.k==='focus'||e.k==='goal')&&dk(e.t)===k).reduce((s,e)=>s+e.m,0));
   bars('#c-f','#a-f',f14,k14.map(lab),Math.max(...f14));
   $('#mdots').innerHTML=k30.map(k=>{const m=days[k]?.mood;return m?`<i style="height:${m*20}%" title="${k}: ${MOODS[m-1]}"></i>`:`<i class="no" title="${k}: нет итога"></i>`}).join('');
   $('#a-m').innerHTML=`<span>${lab(k30[0])}</span><span>${lab(k30[29])}</span>`;
   const KN={task:'Квест',workout:'Тренировка',focus:'Фокус',buy:'Покупка',boss:'Босс',habit:'Привычка',bonus:'Бонус',review:'Итог дня',freeze:'Заморозка',track:'Трекер',comeback:'Возвращение',goal:'Удар по боссу',gnote:'Заметка',goaldone:'Босс',bossdone:'Босс'};
   const jl=log.slice().sort((a,b)=>b.t-a.t).slice(0,25);
-  $('#journal').innerHTML=jl.length?jl.map(e=>`<div class="li"><span>${KN[e.k]||''}: ${esc(e.n||'')}<br><span class="muted small">${new Date(e.t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${e.xp?'+'+e.xp+' XP · ':''}${e.c>=0?'+':''}${e.c||0} монет</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Здесь будет история всего, что ты сделал.</p>';
+  $('#journal').innerHTML=jl.length?jl.map(e=>`<div class="li"><span>${KN[e.k]||''}: ${esc(e.n||'')}<br><span class="muted small">${new Date(e.t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${e.c>=0?'+':''}${e.c||0} монет</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Здесь будет история всего, что ты сделал.</p>';
   const fz=`<div class="rw fz"><b>Заморозка стрика</b><span class="small muted">Спасает стрик, если пропустишь день. Срабатывает сама. Можно держать до ${FREEZE.max}, сейчас ${A.freezes}.</span><span class="xp" style="text-align:left">${FREEZE.cost} монет</span><button class="pri" data-freeze ${A.coins<FREEZE.cost||A.freezes>=FREEZE.max?'disabled':''}>Купить</button></div>`;
   $('#rlist').innerHTML=fz+prof.rewards.map(r=>`<div class="rw"><b>${esc(r.name)}</b><span class="xp" style="text-align:left">${r.cost} монет</span><div class="row"><button class="pri" data-buy="${esc(r.id)}" ${A.coins<r.cost?'disabled':''} style="flex:1">Купить</button><button class="x" data-rdel="${esc(r.id)}">Убрать</button></div></div>`).join('')+(prof.rewards.length?'':'<p class="muted" style="align-self:center">Добавь свои награды: то, чем приятно себя побаловать.</p>');
   const got=ACH.filter(a=>a[2](A)>=a[3]).length;$('#a-count').textContent=`${got} из ${ACH.length}`;
   $('#alist').innerHTML=ACH.map(([n,d,f,t])=>{const v=Math.min(t,f(A));return`<div class="ach ${v>=t?'ok':''}"><b>${n}</b><span class="small">${d}</span>${v<t?`<div class="bar"><i style="width:${v/t*100}%"></i></div><span class="small">${v} / ${t}</span>`:''}</div>`}).join('');
-  $('#c-goal').value=prof.cardioGoal;$('#s-goal').value=prof.strengthGoal;$('#p-f').value=prof.pomo.f;$('#p-s').value=prof.pomo.s;$('#p-l').value=prof.pomo.l;
+  $('#c-goal').value=prof.cardioGoal;$('#s-goal').value=prof.strengthGoal;$('#p-f').value=prof.pomo.f;$('#p-s').value=prof.pomo.s;$('#p-l').value=prof.pomo.l;$('#d-foc').value=prof.dayFocus;$('#d-move').value=prof.dayMove;
   if(!timer.running)drawTimer();
   fillTaskSelect();
 }
 function fillTaskSelect(){const s=$('#ptask');if(document.activeElement===s)return;const v=s.value;const L=tasks.filter(t=>!t.done&&(!t.due||t.due<=addDays(TODAY(),1)));
   const G=prof.goals.filter(g=>!g.done);const want=timer.running?timer.task:v;
   s.innerHTML='<option value="">Без привязки</option>'+(G.length?'<optgroup label="Боссы">'+G.map(g=>`<option value="g:${esc(g.id)}">${esc(g.title)}</option>`).join('')+'</optgroup>':'')+(L.length?'<optgroup label="Квесты">'+L.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')+'</optgroup>':'');
-  s.value=[...s.options].some(o=>o.value===want)?want:''}
+  s.value=[...s.options].some(o=>o.value===want)?want:'';
+  const m=$('#mftask');if(document.activeElement!==m){const mv=m.value;m.innerHTML=s.innerHTML;m.value=[...m.options].some(o=>o.value===mv)?mv:''}}
 
+async function logFocus(m,day,target){const isG=(target||'').startsWith('g:'),g=isG?goalOf(target.slice(2)):null,t=isG?null:tasks.find(x=>x.id===target);
+  await addEntry({k:'focus',m,xp:Math.round(m*0.8),c:Math.round(m/5),s:'foc',man:1,n:g?'Босс: '+g.title:t?t.title:'Работа без таймера',tid:t?t.id:undefined,gid:g?g.id:undefined,t:day===TODAY()?Date.now():new Date(day+'T20:00').getTime()})}
+$('#mfchips').onclick=e=>{const b=e.target.closest('[data-mf]');if(b)$('#mfmin').value=b.dataset.mf};
+$('#mfform').onsubmit=async e=>{e.preventDefault();const m=Math.round(+$('#mfmin').value);if(!(m>0&&m<=720)){toast('Укажи минуты');return}
+  await logFocus(m,addDays(TODAY(),+$('#mfday').value),$('#mftask').value);$('#mfmin').value='';$('#mfday').value='0'};
 /* ---------- pomodoro ---------- */
 const timer={mode:'f',running:false,endAt:0,left:0,task:''};
 try{Object.assign(timer,JSON.parse(localStorage.getItem('lq-timer')||'{}'))}catch{}
@@ -1374,7 +1409,7 @@ function wform(){
   if(wtype==='strength'&&!$('#exrows').children.length)exRow();wprev();
 }
 const wxp=()=>Math.round((+$('#wmin').value||0)*INT[(+$('#wint').value||2)-1]);
-function wprev(){$('#wprev').textContent=wxp()?`· +${wxp()} XP`:''}
+function wprev(){$('#wprev').textContent=''}
 $('#wseg').onclick=e=>{const b=e.target.closest('button');if(b){wtype=b.dataset.w;wform()}};
 const GUESS=[[/бег|пробеж|run/i,'cardio','Бег'],[/вел|bike/i,'cardio','Велосипед'],[/плав|бассейн/i,'cardio','Плавание'],[/ходьб|прогул|шаг/i,'cardio','Ходьба'],[/скакал/i,'cardio','Скакалка'],[/эллипс/i,'cardio','Эллипс'],[/кардио/i,'cardio','Другое'],[/кросс?фит/i,'strength','Кроссфит'],[/гантел/i,'strength','Гантели дома'],[/зал|сил|жим|присед|станов|тяг|качал/i,'strength','Зал'],[/отжим|подтяг|турник|пресс|планк/i,'strength','Свой вес']];
 function openWorkoutFor(t){wtask=t.id;if(t.w){wtype=t.w.sub;wform();$('#wact').value=t.w.act;$('#wmin').value=t.w.m;$('#wint').value=t.w.int||2;$('#wkm').value=t.w.km||'';wprev()}else{const g=GUESS.find(([r])=>r.test(t.title));if(g){wtype=g[1];wform();$('#wact').value=g[2]}}
@@ -1434,7 +1469,7 @@ const SUG=[['Серия сериала',60],['Час игр',100],['Вкусны
 $('#rsug').innerHTML='<span class="muted small" style="align-self:center">Идеи:</span>'+SUG.map(([n,c],i)=>`<button type="button" data-sug="${i}">${n} · ${c}</button>`).join('');
 $('#savecfg').onclick=()=>{
   const n=(id,min,max)=>Math.min(max,Math.max(min,Math.round(+$(id).value)||min));
-  prof.cardioGoal=n('#c-goal',10,3000);prof.strengthGoal=n('#s-goal',1,14);prof.pomo={f:n('#p-f',5,120),s:n('#p-s',1,60),l:n('#p-l',5,60)};
+  prof.cardioGoal=n('#c-goal',10,3000);prof.strengthGoal=n('#s-goal',1,14);prof.pomo={f:n('#p-f',5,120),s:n('#p-s',1,60),l:n('#p-l',5,60)};prof.dayFocus=n('#d-foc',10,900);prof.dayMove=Math.min(600,Math.max(0,Math.round(+$('#d-move').value)||0));
   saveProf();render();toast('Сохранено')};
 document.addEventListener('click',e=>{
   const g=k=>e.target.closest(`[data-${k}]`);let el;
@@ -1533,7 +1568,7 @@ function aiContext(){
     `Трекеры (id | название | единица):\n${prof.trackers.map(t=>`${t.id} | ${t.name} | ${t.unit||''}`).join('\n')||'нет'}`
   ].join('\n\n');
 }
-function aiPrompt(text){return `Ты помощник внутри приложения Life Quest — игрового трекера задач (квесты, боссы-цели, привычки, трекеры). Пользователь надиктовал голосом сообщение на русском: в нём могут быть ошибки распознавания, повторы и слова-паразиты. Пойми смысл и предложи действия в приложении. Не выдумывай ничего, чего пользователь не сказал; если что-то непонятно, лучше пропусти и упомяни в "say".
+function aiPrompt(text){return `Ты помощник внутри приложения Life Quest — игрового трекера задач (квесты, боссы-цели, привычки, трекеры). Пользователь надиктовал голосом сообщение на русском: в нём могут быть ошибки распознавания речи (слова заменены похожими по звучанию, нет знаков препинания, слова слиплись), повторы и слова-паразиты. Восстанавливай смысл по звучанию и по названиям квестов и боссов ниже. Пойми смысл и предложи действия в приложении. Не выдумывай ничего, чего пользователь не сказал; если что-то непонятно, лучше пропусти и упомяни в "say".
 
 ДАННЫЕ ПРИЛОЖЕНИЯ
 ${aiContext()}
@@ -1543,7 +1578,8 @@ ${aiContext()}
   Новый квест. title — коротко, по делу, с заглавной, без слов про дату и важность. p: 1 срочно, 2 важно, 3 средне, 4 обычно (по умолчанию 4). due: если говорит про план на сегодня — сегодня; «завтра» — завтра; конкретный день — эта дата; если срок не ясен — пусто. goal — только если квест явно про этого босса. repeat: d каждый день, wd по будням, w раз в неделю. done:true — если пользователь говорит, что это уже сделал, а похожего открытого квеста нет.
 - {"type":"complete_task","id":"..."} — закрыть существующий открытый квест, если пользователь сказал, что сделал его (сопоставляй по смыслу).
 - {"type":"move_task","id":"...","due":"YYYY-MM-DD или пусто"} — перенести срок существующего квеста.
-- {"type":"boss_minutes","goal":"id","minutes":число,"day":"YYYY-MM-DD"} — сколько времени работал над целью босса (часы переведи в минуты; день — когда работал, по умолчанию сегодня).
+- {"type":"focus","minutes":число,"day":"YYYY-MM-DD","goal":"id босса или пусто","task":"id открытого квеста или пусто"} — пользователь работал без таймера и хочет записать время постфактум («час поработал над монтажом», «полтора часа писал сценарий», «вчера сидел над этим часа два»). Часы переведи в минуты (час = 60, полтора = 90). day — когда работал, по умолчанию сегодня. goal — если работа явно про цель босса (время по боссу бьёт его); task — если про конкретный открытый квест (сам квест при этом не закрывается). Если пользователь также говорит, что закончил квест, добавь ещё complete_task.
+- {"type":"workout","sub":"cardio"|"strength","act":"вид","minutes":число,"km":число или 0,"int":1|2|3,"day":"YYYY-MM-DD","task":"id открытого квеста-тренировки или пусто"} — тренировка, которая уже была. act для cardio: ${ACTS.cardio.join(', ')}; для strength: ${ACTS.strength.join(', ')}. int: 1 легко, 2 средне, 3 тяжело (по умолчанию 2). Если среди открытых квестов есть подходящая запланированная тренировка — укажи её id в task, тогда квест закроется (не добавляй для него complete_task).
 - {"type":"boss_note","goal":"id","text":"..."} — запись в дневник босса: что сделал, что понял, что дальше. Перескажи мысль пользователя чисто и коротко, от первого лица.
 - {"type":"habit","id":"id привычки","day":"YYYY-MM-DD"} — отметить выполненную привычку.
 - {"type":"tracker","id":"id трекера","value":число,"day":"YYYY-MM-DD"} — записать значение трекера.
@@ -1566,16 +1602,23 @@ function aiCheck(a){/* returns {a, desc, sub} or null; never trusts ids blindly 
       const o={type:'add_task',title,due,p,g:g&&!g.done?g.id:'',c:cat?cat.id:'',r,done:a.done===true};
       return{a:o,desc:(o.done?'Сделано: ':'Новый квест: ')+'«'+title+'»',sub:[o.done?'':(due?dueLabel(due):'без срока'),PRIO_N[p],cat?cat.name:'',g?'босс: '+g.title:'',r?'повтор '+REP[r]:''].filter(Boolean).join(' · ')}}
     case'complete_task':{const t=tasks.find(x=>x.id===s(a.id)&&!x.done);if(!t)return null;
-      return{a:{type:'complete_task',id:t.id},desc:'Закрыть: «'+t.title+'»',sub:'+'+taskXp(t)+' XP'+(t.g&&goalOf(t.g)?' · урон боссу':'')}}
+      return{a:{type:'complete_task',id:t.id},desc:'Закрыть: «'+t.title+'»',sub:t.g&&goalOf(t.g)?'урон боссу':''}}
     case'move_task':{const t=tasks.find(x=>x.id===s(a.id)&&!x.done);if(!t)return null;const due=DATE_RE.test(s(a.due))?s(a.due):'';if(due===(t.due||''))return null;
       return{a:{type:'move_task',id:t.id,due},desc:'Перенести: «'+t.title+'»',sub:(t.due?dueLabel(t.due):'без срока')+' → '+(due?dueLabel(due):'без срока')}}
     case'boss_minutes':{const g=goalOf(s(a.goal)),m=Math.round(+a.minutes);if(!g||g.done||!(m>0&&m<=1440))return null;let d=day(a.day);if(d>TODAY())d=TODAY();
       return{a:{type:'boss_minutes',goal:g.id,m,day:d},desc:'Удар по боссу: '+hm(m),sub:g.title+' · '+aiDay(d)+' · −'+Math.round(m*0.8)+' HP'}}
+    case'focus':{const m=Math.round(+a.minutes);if(!(m>0&&m<=720))return null;let d=day(a.day);if(d>TODAY())d=TODAY();
+      const g=goalOf(s(a.goal)),t=tasks.find(x=>x.id===s(a.task)&&!x.done);const tg=g&&!g.done?'g:'+g.id:t?t.id:'';
+      return{a:{type:'focus',m,day:d,tg},desc:'Фокус без таймера: '+hm(m),sub:[aiDay(d),g&&!g.done?'босс: '+g.title:t?'квест: '+t.title:''].filter(Boolean).join(' · ')}}
+    case'workout':{const sub=a.sub==='strength'?'strength':a.sub==='cardio'?'cardio':null;const m=Math.round(+a.minutes);if(!sub||!(m>0&&m<=600))return null;
+      let d=day(a.day);if(d>TODAY())d=TODAY();const act=ACTS[sub].includes(s(a.act))?s(a.act):'Другое';const km=sub==='cardio'?Math.max(0,Math.min(300,Math.round((+a.km||0)*10)/10)):0;
+      const int=[1,2,3].includes(+a.int)?+a.int:2;const t=tasks.find(x=>x.id===s(a.task)&&!x.done);
+      return{a:{type:'workout',sub,act,m,km,int,day:d,tid:t?t.id:''},desc:'Тренировка: '+act+' · '+m+' мин'+(km?' · '+km+' км':''),sub:[aiDay(d),['лёгкая','средняя','тяжёлая'][int-1],t?'закроет «'+t.title+'»':''].filter(Boolean).join(' · ')}}
     case'boss_note':{const g=goalOf(s(a.goal)),text=s(a.text).slice(0,2000);if(!g||!text)return null;
       return{a:{type:'boss_note',goal:g.id,text},desc:'Заметка в дневник босса',sub:'«'+text+'»'}}
     case'habit':{const h=prof.habits.find(x=>x.id===s(a.id));if(!h)return null;let d=day(a.day);if(d>TODAY())d=TODAY();
       if(log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===d))return null;
-      return{a:{type:'habit',id:h.id,day:d},desc:'Привычка: '+h.name,sub:aiDay(d)+' · +8 XP'}}
+      return{a:{type:'habit',id:h.id,day:d},desc:'Привычка: '+h.name,sub:aiDay(d)}}
     case'tracker':{const t=prof.trackers.find(x=>x.id===s(a.id)),v=+String(a.value).replace(',','.');if(!t||!isFinite(v))return null;let d=day(a.day);if(d>TODAY())d=TODAY();
       return{a:{type:'tracker',id:t.id,v,day:d},desc:t.name+': '+num(v)+(t.unit?' '+t.unit:''),sub:aiDay(d)}}
     case'day_review':{const m=Math.round(+a.mood);if(!(m>=1&&m<=5))return null;const note=s(a.note).slice(0,500);
@@ -1594,6 +1637,10 @@ async function aiRun(a){
     case'move_task':{const t=tasks.find(x=>x.id===a.id);if(!t)throw new Error('квест не найден');saveTask({...t,due:a.due});return}
     case'boss_minutes':{const g=goalOf(a.goal);if(!g)throw new Error('босс не найден');
       await addEntry({k:'goal',gid:g.id,m:a.m,xp:Math.round(a.m*0.8),c:Math.round(a.m/5),s:'foc',n:g.title,t:a.day===TODAY()?Date.now():new Date(a.day+'T20:00').getTime()});return}
+    case'focus':{await logFocus(a.m,a.day,a.tg);return}
+    case'workout':{const t=a.tid&&tasks.find(x=>x.id===a.tid&&!x.done);const xp=Math.max(Math.round(a.m*INT[a.int-1]),t?taskXp(t):0);
+      const lid=await addEntry({k:'workout',sub:a.sub,n:a.act,m:a.m,int:a.int,km:a.km||undefined,xp,c:Math.round(xp/5),s:a.sub==='cardio'?'end':'str',tid:t?t.id:undefined,qt:t?t.title:undefined,gid:t&&t.g&&goalOf(t.g)?t.g:undefined,t:a.day===TODAY()?Date.now():new Date(a.day+'T20:00').getTime()});
+      if(t)closeTask(t,lid);return}
     case'boss_note':{const g=goalOf(a.goal);if(!g)throw new Error('босс не найден');
       const n={id:rid(),gid:g.id,t:Date.now(),text:a.text};gnotes.push(n);recent.gnotes.set(n.id,Date.now());put('gnotes',n);
       if(!g.done&&!log.some(e=>e.k==='gnote'&&e.gid===g.id&&dk(e.t)===TODAY()))await addEntry({k:'gnote',gid:g.id,xp:5,c:1,s:'int',n:g.title});return}
