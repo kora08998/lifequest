@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Life Quest</title>
 <meta name="claude:search" content="Игровой трекер жизни: квесты с опытом, уровнями и монетами, привычки с отметками по дням, план дня из трёх главных задач с двойным опытом и вечерний итог с настроением. Помодоро-таймер, журнал тренировок с кардио и силовыми по упражнениям, личные рекорды, заморозка стрика, боссы, ачивки и магазин наград. Похоже на Habitica, в спокойном графитово-шалфейном стиле.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -51,7 +51,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
 h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
 h3{font-size:17px;font-weight:600;margin-bottom:10px}
@@ -65,35 +65,57 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .wrap{max-width:1240px;margin:0 auto}
 .muted{color:var(--mute)}.small{font-size:13px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.box{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px}
 
-/* hero */
-#hero{background:var(--hero);color:#eef1ec}
-#hero .wrap{display:grid;gap:32px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-@media(max-width:820px){#hero .wrap{grid-template-columns:minmax(0,1fr)}}
-.lvl{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
-.lvl b{font:700 clamp(64px,10vw,112px)/.85 "Inter Tight",sans-serif;color:#b9cfb3}
+/* top bar */
+#top{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+@supports(backdrop-filter:blur(10px)){#top{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}}
+.tw{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px))}
+.me{flex:1;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:44px}
+.me b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--hero);color:#b9cfb3;font:600 17px "Inter Tight",sans-serif;flex:none}
+.me>span{display:grid;gap:4px;flex:1;max-width:220px}
+.tl{font-size:13px;color:var(--mute)}
+.tb{display:block;height:6px;border-radius:3px;background:var(--card);overflow:hidden}.tb i{display:block;height:100%;background:var(--sage);border-radius:3px}
+.chip{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:20px;background:var(--sf);border:1px solid var(--line);font-weight:600;font-size:15px}
+.chip svg,#tabbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chip svg{color:var(--sage)}
+/* tab bar */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+@supports(backdrop-filter:blur(10px)){#tabbar{background:color-mix(in srgb,var(--sf) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+.tbw{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#tabbar a{display:grid;justify-items:center;gap:2px;padding:7px 0 6px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:500;min-height:52px}
+#tabbar svg{width:25px;height:25px}
+#tabbar a.on{color:var(--sage)}
+main{padding:16px max(16px,env(safe-area-inset-left,0px)) calc(90px + env(safe-area-inset-bottom,0px))}
+main>.wrap{max-width:1000px}
+h2{font-size:30px;margin:8px 0 16px}
+/* profile hero */
+#hero{display:none;background:var(--hero);color:#eef1ec;border-radius:20px;padding:20px;margin-bottom:16px}
+body.prof #hero{display:block}
+.hw{display:grid;gap:24px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:760px){.hw{grid-template-columns:minmax(0,1fr)}}
+.lvl{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.lvl b{font:700 clamp(60px,12vw,96px)/.85 "Inter Tight",sans-serif;color:#b9cfb3}
 .lvl span{font-size:15px;color:#b8c0ba}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
 .bar i{display:block;height:100%;background:#b9cfb3;border-radius:4px;transition:width .5s}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
 @media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpis div{border-top:1px solid rgba(255,255,255,.14);padding-top:8px}
-.kpis b{display:block;font:600 26px/1.1 "Inter Tight",sans-serif}
+.kpis b{display:block;font:600 24px/1.1 "Inter Tight",sans-serif}
 .kpis span{font-size:13px;color:#a7b0a9}
-.boss{margin-top:20px;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.boss{margin-top:18px;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
 .boss h3{margin:0 0 8px;font-size:15px}
 .boss .bar i{background:#d58a76}
 .stats{display:grid;gap:14px;align-content:center}
 .st .row{justify-content:space-between;font-size:15px;margin-bottom:6px}
 .st b{font:600 15px "Inter Tight",sans-serif;color:var(--c)}
 .st .bar i{background:var(--c)}
-
-/* tabs */
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
-nav a{flex:none;text-decoration:none;color:var(--mute);padding:10px 14px;border-radius:10px;font-weight:600;min-height:44px;display:flex;align-items:center}
-nav a.on{background:var(--sf);color:var(--ink);box-shadow:inset 0 -2px 0 var(--sage)}
+.sub{display:none;background:var(--card);border-radius:12px;padding:3px;gap:3px;margin-bottom:8px}
+body.prof .sub{display:flex}
+.sub a{flex:1;text-align:center;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;padding:9px 4px;border-radius:10px;min-height:40px}
+.sub a.on{background:var(--sf);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#inst{display:none;background:rgba(255,255,255,.1);color:#eef1ec;min-height:36px}
 section[data-v]{display:none}section[data-v].on{display:block}
 .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -106,13 +128,11 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .slot{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card)}
 .slot .n{font:600 18px "Inter Tight",sans-serif;color:var(--sage)}
 .slot.ok .t{text-decoration:line-through;color:var(--mute)}
-.hab{overflow-x:auto}
-.hab table{border-collapse:collapse;width:100%}
-.hab th{font-size:13px;font-weight:500;color:var(--mute);padding:4px;text-align:center}
-.hab th:first-child{text-align:left}
-.hab td{padding:3px;text-align:center}
-.hab td:first-child{text-align:left;padding-right:10px}
-.cell{width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;background:var(--card)}
+.hdays,.hcells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.hdays{font-size:12px;color:var(--mute);text-align:center;line-height:1.3;margin-bottom:6px}.hdays>span:first-child{display:none}.hdays .td{color:var(--sage);font-weight:600}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hrow .hcells{grid-column:1/-1;margin-top:8px}
+.cell{width:100%;aspect-ratio:1;max-height:48px;min-height:36px;padding:0;border-radius:10px;background:var(--card)}
 .cell.on{background:var(--c,var(--sage))}
 .cell.today{box-shadow:inset 0 0 0 2px var(--sage)}
 .hn{font-weight:500}.hn small{display:block;color:var(--mute);font-size:13px}
@@ -201,21 +221,26 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
 .radd{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px}
 @media(max-width:520px){.radd{grid-template-columns:minmax(0,1fr) 100px}.radd button{grid-column:1/-1}}
 
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:grid;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:grid;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
 #toast div{background:var(--hero);color:#eef1ec;padding:12px 18px;border-radius:12px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:up .3s}
 #toast div.lv{background:#b9cfb3;color:#1d211f}
 @keyframes up{from{transform:translateY(12px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#inst{display:none;background:rgba(255,255,255,.1);color:#eef1ec;min-height:36px}
 </style>
 </head>
 <body>
 
-<header id="hero" class="band">
-  <div class="wrap">
+<header id="top"><div class="tw">
+  <a href="#progress" class="me" aria-label="Профиль"><b id="t-lv">1</b><span><span class="tl">Уровень <span id="t-lv2">1</span></span><span class="tb"><i id="t-bar"></i></span></span></a>
+  <span class="chip" title="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span id="t-coins">0</span></span>
+  <span class="chip" title="Дней подряд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2-4.6.2 1.6 1 2.6 2 2.6-1-3 .2-5.8 1-8z"/></svg><span id="t-streak">0</span></span>
+</div></header>
+<main><div class="wrap">
+<div id="hero">
+  <div class="hw">
     <div>
       <div class="row" style="justify-content:space-between">
-        <h1 style="font-size:clamp(18px,2.2vw,22px);font-weight:600">Life Quest</h1>
+        <span style="font-weight:600;color:#a7b0a9">Персонаж</span>
         <button id="inst">Установить как приложение</button>
       </div>
       <div class="lvl" style="margin-top:18px"><b id="lv">1</b><span>уровень<br><span id="lvxp">0 / 100 XP до следующего</span></span></div>
@@ -230,19 +255,8 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
     </div>
     <div class="stats" id="stats"></div>
   </div>
-</header>
-
-<nav><div class="wrap" id="tabs">
-  <a href="#today" data-t="today">День</a>
-  <a href="#quests" data-t="quests">Квесты</a>
-  <a href="#focus" data-t="focus">Фокус</a>
-  <a href="#train" data-t="train">Тренировки</a>
-  <a href="#progress" data-t="progress">Прогресс</a>
-  <a href="#rewards" data-t="rewards">Награды</a>
-  <a href="#setup" data-t="setup">Настройка</a>
-</div></nav>
-
-<main class="band"><div class="wrap">
+</div>
+<div class="sub" id="sub"><a href="#progress" data-s="progress">Прогресс</a><a href="#rewards" data-s="rewards">Награды</a><a href="#setup" data-s="setup">Настройка</a></div>
 
 <section data-v="today">
   <h2 id="dtitle">Сегодня</h2>
@@ -333,7 +347,7 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
 <section data-v="train">
   <div class="two">
     <div>
-      <h2>Тренировка</h2>
+      <h2>Спорт</h2>
       <form class="form box" id="wform">
         <div class="seg" id="wseg"><button type="button" data-w="cardio" class="on">Кардио</button><button type="button" data-w="strength">Силовая</button></div>
         <div class="grid2">
@@ -432,6 +446,7 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
 </section>
 
 </div></main>
+<nav id="tabbar"><div class="tbw" id="tabs"><a href="#today" data-t="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>День</span></a><a href="#quests" data-t="quests"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></svg><span>Квесты</span></a><a href="#focus" data-t="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Фокус</span></a><a href="#train" data-t="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Спорт</span></a><a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Профиль</span></a></div></nav>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -570,9 +585,10 @@ function renderDay(A){
   $('#pickb').disabled=!cands.length;
   // habits
   const H=prof.habits,ks=[...Array(7)].map((_,i)=>addDays(T,i-6));
-  $('#habits').innerHTML=H.length?`<table><thead><tr><th>Привычка</th>${ks.map(k=>`<th>${fmtD(k,{weekday:'short'})}<br>${+k.slice(8)}</th>`).join('')}<th></th></tr></thead><tbody>${H.map(h=>{
-    let s=0,k=T;const has=k=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k);if(!has(k))k=addDays(k,-1);while(has(k)){s++;k=addDays(k,-1)}
-    return`<tr><td class="hn">${esc(h.name)}<small>${STATS[h.s]||''}${s?` · ${s} дн. подряд`:''}</small></td>${ks.map(k=>`<td><button class="cell ${has(k)?'on':''} ${k===T?'today':''}" style="--c:${SC[h.s]||'var(--sage)'}" data-hab="${esc(h.id)}" data-day="${k}" aria-label="${esc(h.name)}, ${k}" aria-pressed="${has(k)}"></button></td>`).join('')}<td><button class="x" data-hdel="${esc(h.id)}" aria-label="Удалить привычку">×</button></td></tr>`}).join('')}</tbody></table>`
+  const hasH=(h,k)=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k);
+  $('#habits').innerHTML=H.length?`<div class="hdays"><span></span>${ks.map(k=>`<span class="${k===T?'td':''}">${fmtD(k,{weekday:'short'})}<br>${+k.slice(8)}</span>`).join('')}</div>`+H.map(h=>{
+    let s=0,k=T;if(!hasH(h,k))k=addDays(k,-1);while(hasH(h,k)){s++;k=addDays(k,-1)}
+    return`<div class="hrow"><div class="hn">${esc(h.name)}<small>${STATS[h.s]||''}${s?` · ${s} дн. подряд`:''}</small></div><button class="x" data-hdel="${esc(h.id)}" aria-label="Удалить привычку">×</button><div class="hcells">${ks.map(k=>`<button class="cell ${hasH(h,k)?'on':''} ${k===T?'today':''}" style="--c:${SC[h.s]||'var(--sage)'}" data-hab="${esc(h.id)}" data-day="${k}" aria-label="${esc(h.name)}, ${k}" aria-pressed="${hasH(h,k)}"></button>`).join('')}</div></div>`}).join('')
     :'<p class="muted" style="margin:0">Добавь 2–4 привычки, которые хочешь держать каждый день.</p>';
   // summary
   const te=log.filter(e=>dk(e.t)===T);
@@ -667,6 +683,7 @@ function render(){
   const A=agg(),L=lvl(A.xp,100,25);
   $('#lv').textContent=L.L;$('#lvxp').textContent=`${L.cur} / ${L.need} XP до следующего`;
   $('#lvbar').style.width=(L.cur/L.need*100)+'%';
+  $('#t-lv').textContent=L.L;$('#t-lv2').textContent=L.L;$('#t-bar').style.width=(L.cur/L.need*100)+'%';$('#t-coins').textContent=A.coins;$('#t-streak').textContent=A.streak;
   $('#k-coins').textContent=A.coins;$('#k-streak').textContent=A.streak;$('#k-freeze').textContent=A.freezes;$('#k-today').textContent=A.day[TODAY()]||0;
   $('#r-coins').textContent=A.coins+' монет';
   $('#stats').innerHTML=Object.entries(STATS).map(([k,n])=>{const s=lvl(A.stat[k],40,10);return`<div class="st" style="--c:${SC[k]}"><div class="row"><span>${n}</span><b>${s.L} ур.</b></div><div class="bar"><i style="width:${s.cur/s.need*100}%"></i></div></div>`}).join('');
@@ -808,9 +825,12 @@ document.addEventListener('click',e=>{
 
 /* ---------- routing ---------- */
 const VIEWS=['today','quests','focus','train','progress','rewards','setup'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+const PROF=['progress','rewards','setup'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';const pf=PROF.includes(v);
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v))}
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v||(pf&&a.dataset.t==='progress')));
+  document.querySelectorAll('#sub a').forEach(a=>a.classList.toggle('on',a.dataset.s===v));
+  document.body.classList.toggle('prof',pf);scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 
 /* ---------- boot ---------- */
