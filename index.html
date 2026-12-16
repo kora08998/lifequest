@@ -34,7 +34,7 @@
   window.lqBackup={get:function(){return JSON.stringify({app:'life-quest',v:1,at:Date.now(),data:store})},
     set:function(txt){var o=JSON.parse(txt);if(!o||o.app!=='life-quest'||typeof o.data!=='object')throw new Error('bad');store=o.data;save();emit()}};
   if('storage' in navigator&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  if('serviceWorker' in navigator&&location.protocol==='https:'){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update()})}).catch(function(){})})}
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
