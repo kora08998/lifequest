@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Life Quest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#1f2421">
+<meta name="theme-color" content="#1e2326">
 <script>
 /* local storage stand-in for the Claude runtime: data lives on this device */
 (function(){
@@ -77,7 +77,37 @@
       stop:function(){want=false;try{rec&&rec.stop()}catch(e){}return Promise.resolve()},
       onPartial:function(f){fP.push(f)},onFinal:function(f){fF.push(f)},onState:function(f){fS.push(f)}};
   }
-  window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='user'?user:n==='sample'&&localStorage.getItem(AKEY)?sample:n==='dictation'&&localStorage.getItem(AKEY)?dict:null)}};
+  /* voice through OpenAI speech-to-text, when the user added an OpenAI key */
+  var OKEY='lq-okey',orec=null;
+  function vocab(){try{var p=JSON.parse(JSON.stringify(store));var pr=null;for(var k in p){if(/\/profile$/.test(k))pr=p[k]}
+    var w=[];if(pr){(pr.goals||[]).forEach(function(g){if(!g.done)w.push(g.title)});(pr.cats||[]).forEach(function(c){w.push(c.name)});(pr.habits||[]).forEach(function(h){w.push(h.name)})}
+    return('Life Quest, квесты, босс, помодоро, фокус. '+w.join(', ')).slice(0,800)}catch(e){return''}}
+  var odict=(function(){var on=false,mr=null,chunks=[],fP=[],fF=[],fS=[],t0=0,tick=null,stream=null,cancel=false;
+    function st(s,r){on=s!=='idle';fS.forEach(function(f){f({state:s,reason:r})})}
+    function part(t){fP.forEach(function(f){f({text:t})})}
+    function mm(){var s=Math.round((Date.now()-t0)/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+    function send(blob,type){var k=localStorage.getItem(OKEY);var fd=new FormData();
+      fd.append('file',blob,'voice.'+(/mp4|m4a|aac/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm'));fd.append('model','gpt-4o-transcribe');fd.append('language','ru');fd.append('prompt',vocab());
+      part('Распознаю…');st('processing');
+      return fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+k},body:fd})
+        .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){throw new Error(r.status===401?'Ключ OpenAI не подошёл. Проверь его в Профиль → Настройка.':r.status===429?((j.error&&/quota|billing/i.test(j.error.message||''))?'На счёте OpenAI закончились деньги.':'Слишком много запросов к OpenAI. Подожди минуту.'):'OpenAI: '+((j.error&&j.error.message)||r.status))}return j.text||''})})
+        .then(function(t){t=(t||'').trim();if(t)fF.forEach(function(f){f({text:' '+t})});part('');st('idle')},
+              function(e){part('');st('idle');alertBox(e&&e.message&&!/Failed to fetch|Load failed/i.test(e.message)?e.message:'Нет связи с OpenAI. Запись не распознана.')})}
+    return{active:function(){return on},
+      start:function(){if(on)return Promise.resolve();if(!navigator.mediaDevices||!window.MediaRecorder)return Promise.reject(aerr('unavailable'));
+        return navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){stream=s;chunks=[];cancel=false;
+          var type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)})[0]||'';
+          mr=type?new MediaRecorder(s,{mimeType:type}):new MediaRecorder(s);
+          mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+          mr.onstop=function(){clearInterval(tick);stream.getTracks().forEach(function(t){t.stop()});var ty=mr.mimeType||type||'audio/webm';
+            if(cancel||!chunks.length){part('');st('idle');return}send(new Blob(chunks,{type:ty}),ty)};
+          mr.start(1000);t0=Date.now();st('listening');part('● Запись 0:00 — нажми микрофон, чтобы закончить');
+          tick=setInterval(function(){part('● Запись '+mm()+' — нажми микрофон, чтобы закончить');if(Date.now()-t0>5*60*1000)mr.stop()},500)},
+          function(e){var n=e&&e.name;throw aerr(n==='NotAllowedError'||n==='SecurityError'?'not_granted':'unavailable')})},
+      stop:function(){if(!on)return Promise.resolve();return new Promise(function(res){var f=function(x){if(x.state==='idle'){fS.splice(fS.indexOf(f),1);res()}};fS.push(f);if(mr&&mr.state==='recording')mr.stop()})},
+      onPartial:function(f){fP.push(f)},onFinal:function(f){fF.push(f)},onState:function(f){fS.push(f)}}})();
+  window.lqOAI={has:function(){return!!localStorage.getItem(OKEY)},set:function(k){localStorage.setItem(OKEY,k)},clear:function(){localStorage.removeItem(OKEY)}};
+  window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='user'?user:n==='sample'&&localStorage.getItem(AKEY)?sample:n==='dictation'&&localStorage.getItem(AKEY)?(localStorage.getItem(OKEY)?odict:dict):null)}};
   window.lqBackup={get:function(){return JSON.stringify({app:'life-quest',v:1,at:Date.now(),data:store})},
     set:function(txt){var o=JSON.parse(txt);if(!o||o.app!=='life-quest'||typeof o.data!=='object')throw new Error('bad');store=o.data;save();emit()}};
   if('storage' in navigator&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
@@ -85,7 +115,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:#f4f5f2;--sf:#ffffff;--ink:#1d211f;--mute:#626a65;
@@ -391,6 +421,48 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
 .aiact input{width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--sage)}
 .aiact small{display:block;color:var(--mute);font-size:13px}
 .aiact.ok{opacity:.55}.aiact.err small{color:var(--warn)}
+/* ===== pixel theme: soft dark palette, blocky shapes ===== */
+html:root:root:root{color-scheme:dark;
+--bg:#232a2e;--sf:#2d353b;--ink:#d3c6aa;--mute:#9da9a0;--line:#4a5552;--card:#363f44;
+--sage:#a7c080;--on:#1e2326;--warn:#e69875;--ice:#7fbbb3;
+--int:#7fbbb3;--str:#e67e80;--end:#dbbc7f;--foc:#d699b6;--ord:#83c092;--hero:#1e2326;--px:#171c1f}
+*,*::before,*::after{border-radius:0!important}
+body{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace!important;font-size:15px;line-height:1.55;letter-spacing:-.01em}
+h1,h2,h3,.dsp,.lvl b,.me b,#ptime,.fig b,.kpis b,#r-coins{font-family:"Press Start 2P",monospace!important;font-weight:400!important;letter-spacing:0!important}
+h2{font-size:15px!important;line-height:1.6!important}
+h3{font-size:11px!important;line-height:1.7!important}
+.dsp{font-size:18px!important;color:var(--sage)!important}
+.fig b,.kpis b{font-size:15px!important;line-height:1.6!important}
+.lvl b{font-size:40px!important;line-height:1!important;color:var(--sage)!important}
+#ptime{font-size:26px!important}
+button,input,select,textarea{font-family:inherit!important;letter-spacing:inherit}
+.box,.panel{border:3px solid var(--line)!important;box-shadow:5px 5px 0 var(--px)!important;background:var(--sf)!important}
+button{border:3px solid var(--px)!important;box-shadow:3px 3px 0 var(--px);background:var(--card)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--px)}
+button.pri{background:var(--sage)!important;color:var(--on)!important}
+button.x{box-shadow:none;border-width:2px!important}
+input,select,textarea{border:3px solid var(--line)!important;background:var(--bg)!important}
+.pb,.tb,.bar{height:14px!important;background:var(--card)!important;border:2px solid var(--px);overflow:hidden}
+.pb i,.tb i,.bar i{background-color:transparent!important;background-image:repeating-linear-gradient(90deg,var(--c,var(--sage)) 0 9px,transparent 9px 11px)!important}
+.tb{height:12px!important}
+.chk{border:3px solid var(--pc,var(--line))!important}
+.chip,.tag{border:2px solid var(--line)}
+.seg{border:3px solid var(--px)}
+.seg button{box-shadow:none;border:0!important}
+#top{background:var(--bg)!important;border-bottom:3px solid var(--line)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.me b{font-size:9px!important;background:var(--sage)!important;color:var(--on)!important}
+#tabbar{background:var(--hero)!important;border-top:3px solid var(--line)!important}
+#tabbar a.on{color:var(--end)!important}
+#aifab{background:var(--warn)!important;color:var(--on)!important;border:3px solid var(--px)!important;box-shadow:4px 4px 0 var(--px)!important}
+#toast div{background:var(--end)!important;color:var(--on)!important;border:3px solid var(--px);box-shadow:4px 4px 0 var(--px)!important;font-weight:600}
+#toast div.lv{background:var(--sage)!important}
+#hero,.ghd{border:3px solid var(--line);box-shadow:5px 5px 0 var(--px)}
+.lvl span,.kpis span,.ghd .gw{color:var(--mute)!important}
+.bar i{background-image:repeating-linear-gradient(90deg,var(--c,var(--sage)) 0 9px,transparent 9px 11px)!important}
+.dl .g{color:#a7c080!important;background:#2f3a2c!important}.dl .b{color:#e69875!important;background:#3d2f2a!important}
+.up{color:#a7c080!important}.dn{color:#e67e80!important}
+#aisheet{border:3px solid var(--line)!important;border-bottom:0!important}
+.heat i{border-radius:0!important}
 </style>
 </head>
 <body>
@@ -773,6 +845,13 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
     <p class="small" id="akstate" style="margin:0"></p>
     <div class="row"><input id="akin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..." style="flex:1 1 200px"><button class="pri" id="aksave" type="button">Сохранить</button></div>
     <div class="row"><button id="aktest" type="button" style="flex:1">Проверить</button><button id="akdel" type="button" style="flex:1">Удалить ключ</button></div>
+  </div>
+  <div class="form box" style="max-width:560px;margin-top:20px">
+    <h3 style="margin:0">Распознавание голоса</h3>
+    <p class="muted small" style="margin:0">По умолчанию голос распознаёт iPhone. Точнее — модель OpenAI gpt-4o-transcribe: добавь ключ OpenAI (platform.openai.com → API keys), около полцента за минуту записи. Запись уходит в OpenAI, ключ хранится только на этом устройстве.</p>
+    <p class="small" id="okstate" style="margin:0"></p>
+    <div class="row"><input id="okin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-..." style="flex:1 1 200px"><button class="pri" id="oksave" type="button">Сохранить</button></div>
+    <button id="okdel" type="button">Удалить ключ OpenAI</button>
   </div>
   <div class="box" style="max-width:560px;margin-top:20px">
     <h3>Категории квестов</h3>
@@ -1730,6 +1809,9 @@ const ak=()=>{const h=lqAI.has();document.getElementById('akstate').textContent=
 const akTest=()=>{const b=document.getElementById('aktest');b.disabled=true;b.textContent='Проверяю…';return lqAI.test().then(()=>{t('Ключ работает');return true},e=>{t(e.msg||'Не получилось проверить ключ');return false}).finally(()=>{b.textContent='Проверить';ak()})};
 document.getElementById('aksave').onclick=()=>{const i=document.getElementById('akin'),v=i.value.trim();if(!/^sk-ant-/.test(v)){t('Ключ начинается с sk-ant-');return}lqAI.set(v);i.value='';ak();akTest().then(ok=>{if(ok)setTimeout(()=>location.reload(),900)})};
 document.getElementById('aktest').onclick=akTest;
+const ok=()=>{const h=lqOAI.has();document.getElementById('okstate').textContent=h?'Ключ OpenAI сохранён: голос распознаёт gpt-4o-transcribe.':'Ключа OpenAI нет: голос распознаёт iPhone.';document.getElementById('okdel').disabled=!h};ok();
+document.getElementById('oksave').onclick=()=>{const i=document.getElementById('okin'),v=i.value.trim();if(!/^sk-/.test(v)){t('Ключ OpenAI начинается с sk-');return}lqOAI.set(v);i.value='';ok();t('Сохранено');setTimeout(()=>location.reload(),800)};
+document.getElementById('okdel').onclick=()=>{if(!confirm('Удалить ключ OpenAI с этого устройства?'))return;lqOAI.clear();t('Ключ удалён');setTimeout(()=>location.reload(),700)};
 document.getElementById('akdel').onclick=()=>{if(!confirm('Удалить ключ с этого устройства?'))return;lqAI.clear();t('Ключ удалён');setTimeout(()=>location.reload(),700)};
 document.getElementById('bkfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{lqBackup.set(x);t('Данные восстановлены');setTimeout(()=>location.reload(),800)}).catch(()=>t('Это не файл копии Life Quest'));e.target.value=''};
 }
