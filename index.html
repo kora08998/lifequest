@@ -61,6 +61,11 @@ button.pri{background:var(--sage);color:var(--on)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
 input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--sf)}
+select,input{max-width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left;display:block}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+main{overflow-x:hidden}
+#pick{width:0}
 textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sf);resize:none;width:100%;line-height:1.4}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -813,7 +818,7 @@ function renderDay(A){
     const ok=doneToday(t.id);return`<div class="slot ${ok?'ok':''}"><span class="n">${i+1}</span><span class="t">${esc(t.title)}</span><span class="acts">${ok?'<span class="xp">готово</span>':`<button class="x" data-done="${esc(t.id)}">Выполнить +${taskXp(t)}</button><button class="x" data-unplan="${esc(t.id)}">Убрать</button>`}</span></div>`}).join('');
   const cands=tasks.filter(t=>!t.done&&!d.plan.includes(t.id)&&(!t.due||t.due<=T));
   $('#padd').hidden=pl.length>=3;
-  $('#pick').innerHTML=cands.length?cands.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join(''):'<option value="">Нет квестов на сегодня — добавь во вкладке «Квесты»</option>';
+  $('#pick').innerHTML=cands.length?cands.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join(''):'<option value="">Нет квестов на сегодня</option>';
   $('#pickb').disabled=!cands.length;
   // habits
   const H=prof.habits,ks=[...Array(7)].map((_,i)=>addDays(T,i-6));
