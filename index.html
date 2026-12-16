@@ -140,6 +140,9 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .dq .xp{font-size:14px}
 .dqh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:12px 0 2px}
 .dur{display:flex;align-items:center;gap:8px}
+.wtask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px;border-left:4px solid var(--end)}
+.wtask b{flex:1 1 160px;font-weight:600}
+.wtask small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .dur button{width:44px;padding:0;font-size:22px;font-weight:500}
 #pchips button.on{background:var(--sage);color:var(--on)}
 .dur b{flex:1;text-align:center;font:600 20px "Inter Tight",sans-serif}
@@ -556,7 +559,14 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
   <div class="two">
     <div>
       <h2>Спорт</h2>
+      <div class="box" style="margin-bottom:16px">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Спортивные квесты</h3><span class="muted small" id="wqcount"></span></div>
+        <div id="wqlist" style="margin-top:6px"></div>
+        <form class="qrow" id="wqform" style="margin-top:8px" autocomplete="off"><input id="wqin" placeholder="Новый: пробежка 5 км, зал…" enterkeyhint="next" aria-label="Новый спортивный квест"><button class="pri">+</button></form>
+        <p class="muted small" style="margin:6px 0 0">Здесь квесты из категории «Здоровье». Нажми на кружок и запиши тренировку — квест закроется сам, без двойной записи.</p>
+      </div>
       <form class="form box" id="wform">
+        <div class="wtask" id="wtask" hidden></div>
         <div class="seg" id="wseg"><button type="button" data-w="cardio" class="on">Кардио</button><button type="button" data-w="strength">Силовая</button></div>
         <div class="grid2">
           <label>Вид<select id="wact"></select></label>
@@ -720,7 +730,7 @@ function agg(){
     A.xp+=e.xp||0;A.coins+=e.c||0;if(e.s&&A.stat[e.s]!=null)A.stat[e.s]+=e.xp||0;
     const d=dk(e.t);
     if(e.k!=='buy'&&e.k!=='freeze')A.day[d]=(A.day[d]||0)+(e.xp||0);
-    if(e.k==='task'){A.tasks++;if(new Date(e.t).getHours()<10)A.early++}
+    if(e.k==='task'||(e.k==='workout'&&e.tid)){A.tasks++;if(new Date(e.t).getHours()<10)A.early++}
     if(e.k==='focus'){A.focus+=e.m||0;A.pomos++}
     if(e.k==='habit')A.habits++;
     if(e.k==='bonus')A.plans++;
@@ -802,10 +812,13 @@ function bossHp(g){return Math.max(0,(g.hp||600)-bossDmg(g))}
 /* ---------- day ---------- */
 const dayDoc=k=>days[k]||{id:k,plan:[],mood:0,note:''};
 function saveDay(d){days[d.id]=d;recent.days.set(d.id,Date.now());put('days',d)}
-const doneToday=id=>log.some(e=>e.k==='task'&&e.tid===id&&dk(e.t)===TODAY());
+const doneToday=id=>log.some(e=>(e.k==='task'||e.k==='workout')&&e.tid===id&&dk(e.t)===TODAY());
+const isHealth=t=>t&&(t.c==='health'||prof.cats.find(c=>c.id===t.c)?.name==='Здоровье');
+const healthCat=()=>prof.cats.find(c=>c.id==='health')||prof.cats.find(c=>c.name==='Здоровье');
+let wtask=null;
 function checkPlan(){
   const T=TODAY();if(tasks.some(t=>!t.done&&t.due&&t.due<=T))return;
-  if(log.filter(e=>e.k==='task'&&dk(e.t)===T).length<3)return;
+  if(log.filter(e=>e.tid&&(e.k==='task'||e.k==='workout')&&dk(e.t)===T).length<3)return;
   if(log.some(e=>e.k==='bonus'&&dk(e.t)===T))return;
   toast('Все квесты дня закрыты! +30 XP','lv');addEntry({k:'bonus',xp:30,c:10,n:'Все квесты дня закрыты'});
 }
@@ -829,13 +842,13 @@ function renderDay(A){
   renderAlerts(A);
   $('#dtitle').textContent=new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   const open=tasks.filter(t=>!t.done&&t.due&&t.due<=T).sort((a,b)=>(od(b)-od(a))||(a.p-b.p)||((a.created||0)-(b.created||0)));
-  const doneE=log.filter(e=>e.k==='task'&&dk(e.t)===T).sort((a,b)=>b.t-a.t);
+  const doneE=log.filter(e=>e.tid&&(e.k==='task'||e.k==='workout')&&dk(e.t)===T).sort((a,b)=>b.t-a.t);
   const tot=open.length+doneE.length;
   $('#dqcount').textContent=tot?`${doneE.length} из ${tot}`:'';
   $('#dqbar').style.width=tot?(doneE.length/tot*100)+'%':'0';
   const meta=t=>{const c=catOf(t),g=t.g&&goalOf(t.g);return[od(t)?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:'',c?`<span class="tag s" style="--c:${SC[c.s]||SC.ord}">${esc(c.name)}</span>`:'',g?`<span class="tag s" style="--c:#d58a76">босс: ${esc(g.title)}</span>`:'',PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:'',t.r?`<span>повтор ${REP[t.r]}</span>`:''].join('')};
   $('#dqlist').innerHTML=(open.length?open.map(t=>`<div class="dq"><button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button><div><div class="t">${esc(t.title)}</div><div class="m">${meta(t)}</div></div><span class="xp">+${taskXp(t)}</span></div>`).join(''):`<p class="muted" style="margin:6px 0">${doneE.length?'Всё на сегодня сделано. Красавчик!':'На сегодня квестов нет. Добавь первый выше.'}</p>`)
-    +(doneE.length?`<div class="dqh">Сделано</div>`+doneE.map(e=>{const t=tasks.find(x=>x.id===e.tid);const can=t&&t.last===e.id;return`<div class="dq ok">${can?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(e.n)}"></button>`:`<span class="chk" style="--pc:var(--sage);background:var(--sage);display:block"></span>`}<div><div class="t">${esc(e.n)}</div></div><span class="xp">+${e.xp}</span></div>`}).join(''):'');
+    +(doneE.length?`<div class="dqh">Сделано</div>`+doneE.map(e=>{const t=tasks.find(x=>x.id===e.tid);const can=t&&t.last===e.id;return`<div class="dq ok">${can?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(e.n)}"></button>`:`<span class="chk" style="--pc:var(--sage);background:var(--sage);display:block"></span>`}<div><div class="t">${esc(e.qt||e.n)}</div>${e.k==='workout'?`<div class="m"><span>${esc(e.n)} · ${e.m} мин</span></div>`:''}</div><span class="xp">+${e.xp}</span></div>`}).join(''):'');
   const tom=tasks.filter(t=>!t.done&&t.due===addDays(T,1)).length;
   $('#dqtom').textContent=tom?`Завтра: ${tom} ${tom%10===1&&tom%100!==11?'квест':tom%10>=2&&tom%10<=4&&(tom%100<10||tom%100>=20)?'квеста':'квестов'}`:'';
   // habits
@@ -876,8 +889,9 @@ function nextDue(t){const from=t.due&&t.due>TODAY()?t.due:TODAY();
   if(t.r==='w'){const n=addDays(t.due||TODAY(),7);return n>TODAY()?n:addDays(TODAY(),7)}
   let n=addDays(from,1);while([0,6].includes(new Date(n+'T12:00').getDay()))n=addDays(n,1);return n}
 function dueLabel(k){if(!k)return'';const t=TODAY();if(k===t)return'сегодня';if(k===addDays(t,1))return'завтра';if(k===addDays(t,-1))return'вчера';return fmtD(k,{day:'numeric',month:'short'})}
-async function complete(id,btn){
-  const t=tasks.find(x=>x.id===id);if(!t||t.done||doneToday(t.id)&&t.r)return;if(btn)btn.disabled=true;
+async function complete(id,btn,force){
+  const t=tasks.find(x=>x.id===id);if(!t||t.done||doneToday(t.id)&&t.r)return;
+  if(!force&&isHealth(t)){openWorkoutFor(t);return}if(btn)btn.disabled=true;
   const xp=taskXp(t);
   const lid=await addEntry({k:'task',xp,c:Math.round(xp/5),s:t.s,n:t.title,tid:t.id,gid:t.g&&goalOf(t.g)?t.g:undefined});
   if(t.r){const n=nextDue(t);saveTask({...t,due:n,last:lid});toast(`Следующий раз: ${dueLabel(n)}`)}
@@ -1160,7 +1174,7 @@ function render(){
   $('#stats').innerHTML=Object.entries(STATS).map(([k,n])=>{const s=lvl(A.stat[k],40,10);return`<div class="st" style="--c:${SC[k]}"><div class="row"><span>${n}</span><b>${s.L} ур.</b></div><div class="bar"><i style="width:${s.cur/s.need*100}%"></i></div></div>`}).join('');
   const AB=prof.goals.filter(g=>!g.done);
   $('#bossbox').innerHTML=AB.length?`<h3>${AB.length>1?'Боссы':'Босс'}</h3>`+AB.slice(0,3).map((g,i)=>`<a href="#boss" data-gopen="${esc(g.id)}" style="display:block;color:inherit;text-decoration:none;${i?'margin-top:12px':''}"><div class="row" style="justify-content:space-between;font-size:14px;margin-bottom:5px"><span>${esc(g.title)}</span><span style="color:#a7b0a9">${bossHp(g)} / ${g.hp||600} HP</span></div><div class="bar"><i style="width:${bossHp(g)/(g.hp||600)*100}%"></i></div></a>`).join('')+(AB[0].obs?`<div class="small" style="margin-top:10px;color:#d6dcd7">Если ${esc(AB[0].obs.toLowerCase())}, то ${esc(AB[0].plan||'…')}</div>`:''):`<h3>Босса нет</h3><div class="small" style="color:#a7b0a9">Вызови босса во вкладке «Квесты → Боссы»: большую цель, которую бьют время, помидоры и шаги к ней.</div>`;
-  renderDay(A);renderTasks();renderEx();renderTrk();renderCmp(A);renderGoals();renderCats();
+  renderDay(A);renderTasks();renderEx();renderTrk();renderCmp(A);renderGoals();renderCats();renderWQ();
   const tf=log.filter(e=>e.k==='focus'&&dk(e.t)===TODAY());
   $('#f-today').textContent=tf.reduce((s,e)=>s+e.m,0);$('#f-count').textContent=tf.length;
   const ws=weekStart(Date.now()).getTime(),wk=log.filter(e=>e.k==='workout'&&e.t>=ws);
@@ -1169,7 +1183,7 @@ function render(){
   $('#g2t').textContent=`${sc} / ${prof.strengthGoal}`;$('#g2').style.width=Math.min(100,sc/prof.strengthGoal*100)+'%';
   $('#w-tot').textContent=(A.cardio/60).toFixed(1);$('#w-km').textContent=Math.round(A.km*10)/10;$('#w-str').textContent=A.strength;$('#w-best').textContent=A.best;
   const wl=log.filter(e=>e.k==='workout').sort((a,b)=>b.t-a.t).slice(0,8);
-  $('#wlist').innerHTML=wl.length?wl.map(e=>`<div class="li"><span>${esc(e.n)} · ${e.m} мин${e.km?' · '+e.km+' км':''}${e.note?' · '+esc(e.note):''}${e.ex?.length?'<br><span class="small">'+e.ex.map(x=>`${esc(x.n)} ${esc(x.s||'?')}×${esc(x.r||'?')}${x.w?' · '+esc(x.w)+' кг':''}`).join('; ')+'</span>':''}<br><span class="muted small">${new Date(e.t).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})} · +${e.xp} XP</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Пока пусто. Запиши первую тренировку.</p>';
+  $('#wlist').innerHTML=wl.length?wl.map(e=>`<div class="li"><span>${e.qt?esc(e.qt)+' · ':''}${esc(e.n)} · ${e.m} мин${e.km?' · '+e.km+' км':''}${e.note?' · '+esc(e.note):''}${e.ex?.length?'<br><span class="small">'+e.ex.map(x=>`${esc(x.n)} ${esc(x.s||'?')}×${esc(x.r||'?')}${x.w?' · '+esc(x.w)+' кг':''}`).join('; ')+'</span>':''}<br><span class="muted small">${new Date(e.t).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})} · +${e.xp} XP</span></span><button class="x" data-del="${esc(e.id)}">Удалить</button></div>`).join(''):'<p class="muted">Пока пусто. Запиши первую тренировку.</p>';
   $('#s-xp').textContent=A.xp;$('#s-tasks').textContent=A.tasks;$('#s-focus').textContent=(A.focus/60).toFixed(1);$('#s-best').textContent=A.bestStreak;
   const wkxp=Object.entries(A.day).filter(([k])=>k>addDays(TODAY(),-7)).reduce((s,[,v])=>s+v,0);
   $('#ptitle').textContent=A.xp?`${wkxp} XP за последние 7 дней`:'Прогресс появится после первого квеста';
@@ -1259,12 +1273,31 @@ function wform(){
 const wxp=()=>Math.round((+$('#wmin').value||0)*INT[(+$('#wint').value||2)-1]);
 function wprev(){$('#wprev').textContent=wxp()?`· +${wxp()} XP`:''}
 $('#wseg').onclick=e=>{const b=e.target.closest('button');if(b){wtype=b.dataset.w;wform()}};
+const GUESS=[[/бег|пробеж|run/i,'cardio','Бег'],[/вел|bike/i,'cardio','Велосипед'],[/плав|бассейн/i,'cardio','Плавание'],[/ходьб|прогул|шаг/i,'cardio','Ходьба'],[/скакал/i,'cardio','Скакалка'],[/эллипс/i,'cardio','Эллипс'],[/кардио/i,'cardio','Другое'],[/кросс?фит/i,'strength','Кроссфит'],[/гантел/i,'strength','Гантели дома'],[/зал|сил|жим|присед|станов|тяг|качал/i,'strength','Зал'],[/отжим|подтяг|турник|пресс|планк/i,'strength','Свой вес']];
+function openWorkoutFor(t){wtask=t.id;const g=GUESS.find(([r])=>r.test(t.title));if(g){wtype=g[1];wform();$('#wact').value=g[2]}
+  if(location.hash!=='#train')location.hash='#train';renderWTask();renderWQ();setTimeout(()=>{$('#wform').scrollIntoView({block:'start'});$('#wmin').focus();$('#wmin').select?.()},60)}
+function renderWTask(){const t=wtask&&tasks.find(x=>x.id===wtask&&!x.done);if(!t)wtask=null;
+  $('#wtask').hidden=!t;if(t)$('#wtask').innerHTML=`<b>${esc(t.title)}<small>Запиши тренировку — квест закроется сам</small></b><button type="button" class="x" data-wplain>Просто отметить</button><button type="button" class="x" data-wclear aria-label="Не привязывать к квесту">✕</button>`}
+function renderWQ(){const T=TODAY(),hc=healthCat();
+  const L=tasks.filter(t=>!t.done&&isHealth(t)&&!(t.r&&doneToday(t.id))).sort((a,b)=>((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:a.p-b.p));
+  const now=L.filter(t=>!t.due||t.due<=T),later=L.filter(t=>t.due&&t.due>T);
+  const doneT=log.filter(e=>e.tid&&(e.k==='workout'||e.k==='task')&&dk(e.t)===T&&isHealth(tasks.find(x=>x.id===e.tid)));
+  $('#wqcount').textContent=doneT.length?`сегодня сделано: ${doneT.length}`:'';
+  const row=t=>`<div class="dq"><button class="chk" style="--pc:${t.id===wtask?'var(--end)':PRIO_C[t.p]}" data-wq="${esc(t.id)}" aria-label="Записать тренировку: ${esc(t.title)}"></button><div><div class="t">${esc(t.title)}</div><div class="m">${od(t)?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:t.due?`<span class="tag">${dueLabel(t.due)}</span>`:''}${t.r?`<span>повтор ${REP[t.r]}</span>`:''}</div></div><span class="xp">+${taskXp(t)}</span></div>`;
+  $('#wqlist').innerHTML=!hc?'<p class="muted small" style="margin:6px 0">Категория «Здоровье» удалена — добавь её в настройках.</p>':(now.length?now.map(row).join(''):'<p class="muted small" style="margin:6px 0">На сегодня спортивных квестов нет.</p>')+(later.length?`<div class="dqh">Дальше</div>`+later.slice(0,5).map(row).join(''):'');
+  renderWTask()}
+$('#wqform').onsubmit=e=>{e.preventDefault();const v=$('#wqin').value.trim();const hc=healthCat();if(!v)return;
+  for(const line of v.split('\n').map(x=>x.trim()).filter(Boolean)){const o=parseLine(line);if(!o.title)continue;saveTask({id:rid(),created:Date.now(),done:null,title:o.title,c:hc?hc.id:'',s:hc?hc.s:'end',p:o.p||4,due:o.due||TODAY(),r:'',g:''})}
+  $('#wqin').value='';$('#wqin').focus();render()};
+$('#wqform button').addEventListener('pointerdown',e=>{if(document.activeElement===$('#wqin'))e.preventDefault()});
 $('#wmin').oninput=wprev;$('#wint').onchange=wprev;
-$('#wform').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('#wmin').value);if(!(m>0)){toast('Укажи минуты');return}
-  const xp=wxp(),km=wtype==='cardio'?Math.max(0,+$('#wkm').value||0):0;
+$('#wform').onsubmit=async e=>{e.preventDefault();const m=Math.round(+$('#wmin').value);if(!(m>0)){toast('Укажи минуты');return}
+  const qt=wtask&&tasks.find(x=>x.id===wtask&&!x.done);
+  const xp=qt?Math.max(wxp(),taskXp(qt)):wxp(),km=wtype==='cardio'?Math.max(0,+$('#wkm').value||0):0;
   let ex;if(wtype==='strength'){ex=[...$('#exrows').children].map(r=>{const g=k=>r.querySelector(`[data-f=${k}]`).value.trim();return{n:g('n'),s:+g('s')||undefined,r:+g('r')||undefined,w:+g('w')||undefined}}).filter(x=>x.n);
     if(ex.length&&ex.some(x=>!x.r)){toast('Укажи повторы у каждого упражнения');return}}
-  addEntry({k:'workout',sub:wtype,n:$('#wact').value,m,int:+$('#wint').value,km:km||undefined,ex:ex?.length?ex:undefined,xp,c:Math.round(xp/5),s:wtype==='cardio'?'end':'str'});
+  const lid=await addEntry({k:'workout',sub:wtype,n:$('#wact').value,m,int:+$('#wint').value,km:km||undefined,ex:ex?.length?ex:undefined,xp,c:Math.round(xp/5),s:wtype==='cardio'?'end':'str',tid:qt?qt.id:undefined,qt:qt?qt.title:undefined,gid:qt&&qt.g&&goalOf(qt.g)?qt.g:undefined});
+  if(qt){if(qt.r){const n=nextDue(qt);saveTask({...qt,due:n,last:lid});toast(`Квест закрыт. Следующий раз: ${dueLabel(n)}`)}else{saveTask({...qt,done:Date.now(),last:lid});toast('Квест закрыт')}wtask=null;checkPlan();render()}
   $('#wkm').value='';if(wtype==='strength'){const last=ex||[];$('#exrows').innerHTML='';(last.length?last:[{}]).forEach(x=>exRow({n:x.n}))}
 };
 
@@ -1292,6 +1325,9 @@ document.addEventListener('click',e=>{
   else if(el=g('hdel')){prof.habits=prof.habits.filter(x=>x.id!==el.dataset.hdel);saveProf();render()}
   else if(el=g('mood')){mood=+el.dataset.mood;renderDay(agg())}
   else if(el=g('exdel'))el.closest('.ex').remove();
+  else if(el=g('wq')){const t=tasks.find(x=>x.id===el.dataset.wq);if(t)openWorkoutFor(t)}
+  else if(el=g('wplain')){const id=wtask;wtask=null;complete(id,null,true)}
+  else if(el=g('wclear')){wtask=null;renderWQ()}
   else if(el=g('edit')){const t=tasks.find(x=>x.id===el.dataset.edit);if(t)editTask(t)}
   else if(el=g('gopen')){e.preventDefault();openGoal(el.dataset.gopen)}
   else if(el=g('gndel')){const id=el.dataset.gndel;if(el.dataset.sure){gnotes=gnotes.filter(n=>n.id!==id);drop('gnotes',id);render()}else{el.dataset.sure=1;el.textContent='Точно?';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='Удалить'}},3000)}}
