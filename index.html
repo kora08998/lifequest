@@ -627,9 +627,13 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
         <h3 style="margin:0">Внести без таймера</h3>
         <div class="chips" id="mfchips" style="margin:0"><button type="button" data-mf="30">30 мин</button><button type="button" data-mf="60">1 ч</button><button type="button" data-mf="90">1,5 ч</button><button type="button" data-mf="120">2 ч</button></div>
         <div class="row"><input id="mfmin" type="number" min="1" max="720" inputmode="numeric" placeholder="Минут" aria-label="Минут" style="flex:1 1 90px"><select id="mfday" aria-label="Когда" style="flex:1 1 120px"><option value="0">сегодня</option><option value="-1">вчера</option><option value="-2">позавчера</option></select></div>
-        <label>Над чем<select id="mftask"><option value="">Без привязки</option></select></label>
+        <label>Над чем — категория, босс или квест<select id="mftask"><option value="">Без привязки</option></select></label>
         <button class="pri">Записать</button>
       </form>
+      <div style="border-top:1px solid var(--line);padding-top:14px;margin-top:8px">
+        <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Фокус по категориям</h3><div class="seg" id="fcseg" style="flex:0 1 180px"><button data-p="7" class="on">7 дней</button><button data-p="30">30 дней</button></div></div>
+        <div id="fcats"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1308,7 +1312,7 @@ function render(){
   $('#bossbox').innerHTML=AB.length?`<h3>${AB.length>1?'Боссы':'Босс'}</h3>`+AB.slice(0,3).map((g,i)=>`<a href="#boss" data-gopen="${esc(g.id)}" style="display:block;color:inherit;text-decoration:none;${i?'margin-top:12px':''}"><div class="row" style="justify-content:space-between;font-size:14px;margin-bottom:5px"><span>${esc(g.title)}</span><span style="color:#a7b0a9">${bossHp(g)} / ${g.hp||600} HP</span></div><div class="bar"><i style="width:${bossHp(g)/(g.hp||600)*100}%"></i></div></a>`).join('')+(AB[0].obs?`<div class="small" style="margin-top:10px;color:#d6dcd7">Если ${esc(AB[0].obs.toLowerCase())}, то ${esc(AB[0].plan||'…')}</div>`:''):`<h3>Босса нет</h3><div class="small" style="color:#a7b0a9">Вызови босса во вкладке «Квесты → Боссы»: большую цель, которую бьют время, помидоры и шаги к ней.</div>`;
   renderDay(A);renderTasks();renderEx();renderTrk();renderCmp(A);renderGoals();renderCats();renderWQ();
   const tf=log.filter(e=>e.k==='focus'&&dk(e.t)===TODAY());
-  $('#f-today').textContent=fmT;$('#f-count').textContent=tf.filter(e=>!e.man).length;
+  $('#f-today').textContent=fmT;renderFocusCats();$('#f-count').textContent=tf.filter(e=>!e.man).length;
   const ws=weekStart(Date.now()).getTime(),wk=log.filter(e=>e.k==='workout'&&e.t>=ws);
   const cm=wk.filter(e=>e.sub==='cardio').reduce((s,e)=>s+e.m,0),sc=wk.filter(e=>e.sub==='strength').length;
   $('#g1t').textContent=`${cm} / ${prof.cardioGoal} мин`;$('#g1').style.width=Math.min(100,cm/prof.cardioGoal*100)+'%';
@@ -1344,12 +1348,23 @@ function render(){
 }
 function fillTaskSelect(){const s=$('#ptask');if(document.activeElement===s)return;const v=s.value;const L=tasks.filter(t=>!t.done&&(!t.due||t.due<=addDays(TODAY(),1)));
   const G=prof.goals.filter(g=>!g.done);const want=timer.running?timer.task:v;
-  s.innerHTML='<option value="">Без привязки</option>'+(G.length?'<optgroup label="Боссы">'+G.map(g=>`<option value="g:${esc(g.id)}">${esc(g.title)}</option>`).join('')+'</optgroup>':'')+(L.length?'<optgroup label="Квесты">'+L.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')+'</optgroup>':'');
+  s.innerHTML='<option value="">Без привязки</option>'+(prof.cats.length?'<optgroup label="Категории">'+prof.cats.map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}</option>`).join('')+'</optgroup>':'')+(G.length?'<optgroup label="Боссы">'+G.map(g=>`<option value="g:${esc(g.id)}">${esc(g.title)}</option>`).join('')+'</optgroup>':'')+(L.length?'<optgroup label="Квесты">'+L.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')+'</optgroup>':'');
   s.value=[...s.options].some(o=>o.value===want)?want:'';
   const m=$('#mftask');if(document.activeElement!==m){const mv=m.value;m.innerHTML=s.innerHTML;m.value=[...m.options].some(o=>o.value===mv)?mv:''}}
 
-async function logFocus(m,day,target){const isG=(target||'').startsWith('g:'),g=isG?goalOf(target.slice(2)):null,t=isG?null:tasks.find(x=>x.id===target);
-  await addEntry({k:'focus',m,xp:Math.round(m*0.8),c:Math.round(m/5),s:'foc',man:1,n:g?'Босс: '+g.title:t?t.title:'Работа без таймера',tid:t?t.id:undefined,gid:g?g.id:undefined,t:day===TODAY()?Date.now():new Date(day+'T20:00').getTime()})}
+function fTarget(v){v=v||'';const g=v.startsWith('g:')?goalOf(v.slice(2)):null,c=v.startsWith('c:')?prof.cats.find(x=>x.id===v.slice(2)):null,t=!g&&!c&&v?tasks.find(x=>x.id===v):null;
+  const cat=c?c.id:t&&t.c?t.c:undefined;return{g,t,cat,n:g?'Босс: '+g.title:t?t.title:c?c.name:''}}
+async function logFocus(m,day,target){const F=fTarget(target);
+  await addEntry({k:'focus',m,xp:Math.round(m*0.8),c:Math.round(m/5),s:'foc',man:1,n:F.n||'Работа без таймера',tid:F.t?F.t.id:undefined,gid:F.g?F.g.id:undefined,cat:F.cat,t:day===TODAY()?Date.now():new Date(day+'T20:00').getTime()})}
+function focusGroup(e){const c=e.cat&&prof.cats.find(x=>x.id===e.cat);if(c)return c.name;
+  const t=e.tid&&tasks.find(x=>x.id===e.tid),tc=t&&catOf(t);if(tc)return tc.name;
+  const g=e.gid&&goalOf(e.gid);if(g)return'Босс: '+g.title;return'Без категории'}
+let fbP=7;
+function renderFocusCats(){const from=addDays(TODAY(),-(fbP-1)),M=new Map();
+  log.filter(e=>(e.k==='focus'||e.k==='goal')&&dk(e.t)>=from).forEach(e=>{const k=focusGroup(e);M.set(k,(M.get(k)||0)+(e.m||0))});
+  const L=[...M].sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1,tot=L.reduce((s,x)=>s+x[1],0);
+  $('#fcats').innerHTML=L.length?L.map(([n,m])=>`<div class="dsr" style="--c:var(--foc)"><span>${esc(n)}</span><b>${hm(m)}</b><div class="pb"><i style="width:${m/mx*100}%"></i></div></div>`).join('')+`<p class="muted small" style="margin:10px 0 0">Всего ${hm(tot)}</p>`:'<p class="muted" style="margin:8px 0 0">Пока пусто. Помидоры и время без таймера появятся здесь.</p>'}
+$('#fcseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fbP=+b.dataset.p;document.querySelectorAll('#fcseg button').forEach(x=>x.classList.toggle('on',x===b));renderFocusCats()};
 $('#mfchips').onclick=e=>{const b=e.target.closest('[data-mf]');if(b)$('#mfmin').value=b.dataset.mf};
 $('#mfform').onsubmit=async e=>{e.preventDefault();const m=Math.round(+$('#mfmin').value);if(!(m>0&&m<=720)){toast('Укажи минуты');return}
   await logFocus(m,addDays(TODAY(),+$('#mfday').value),$('#mftask').value);$('#mfmin').value='';$('#mfday').value='0'};
@@ -1381,8 +1396,8 @@ function loop(){clearInterval(tick);tick=setInterval(()=>{if(drawTimer()<=0)fini
 async function finish(){
   clearInterval(tick);const m=timer.mode,len=prof.pomo[m];
   timer.running=false;timer.left=0;beep();
-  if(m==='f'){const isG=(timer.task||'').startsWith('g:'),g=isG?goalOf(timer.task.slice(2)):null,t=isG?null:tasks.find(x=>x.id===timer.task);const xp=Math.round(len*0.8);
-    await addEntry({k:'focus',m:len,xp,c:Math.round(len/5),s:'foc',n:g?'Босс: '+g.title:t?t.title:'Сессия фокуса',tid:t?t.id:undefined,gid:g?g.id:undefined});
+  if(m==='f'){const F=fTarget(timer.task),g=F.g,t=F.t;const xp=Math.round(len*0.8);
+    await addEntry({k:'focus',m:len,xp,c:Math.round(len/5),s:'foc',n:F.n||'Сессия фокуса',tid:t?t.id:undefined,gid:g?g.id:undefined,cat:F.cat});
     const n=log.filter(e=>e.k==='focus'&&dk(e.t)===TODAY()).length;timer.mode=n%4===0?'l':'s';
   }else timer.mode='f';
   keep();drawTimer();
@@ -1578,7 +1593,7 @@ ${aiContext()}
   Новый квест. title — коротко, по делу, с заглавной, без слов про дату и важность. p: 1 срочно, 2 важно, 3 средне, 4 обычно (по умолчанию 4). due: если говорит про план на сегодня — сегодня; «завтра» — завтра; конкретный день — эта дата; если срок не ясен — пусто. goal — только если квест явно про этого босса. repeat: d каждый день, wd по будням, w раз в неделю. done:true — если пользователь говорит, что это уже сделал, а похожего открытого квеста нет.
 - {"type":"complete_task","id":"..."} — закрыть существующий открытый квест, если пользователь сказал, что сделал его (сопоставляй по смыслу).
 - {"type":"move_task","id":"...","due":"YYYY-MM-DD или пусто"} — перенести срок существующего квеста.
-- {"type":"focus","minutes":число,"day":"YYYY-MM-DD","goal":"id босса или пусто","task":"id открытого квеста или пусто"} — пользователь работал без таймера и хочет записать время постфактум («час поработал над монтажом», «полтора часа писал сценарий», «вчера сидел над этим часа два»). Часы переведи в минуты (час = 60, полтора = 90). day — когда работал, по умолчанию сегодня. goal — если работа явно про цель босса (время по боссу бьёт его); task — если про конкретный открытый квест (сам квест при этом не закрывается). Если пользователь также говорит, что закончил квест, добавь ещё complete_task.
+- {"type":"focus","minutes":число,"day":"YYYY-MM-DD","goal":"id босса или пусто","task":"id открытого квеста или пусто","cat":"id категории или пусто"} — пользователь работал без таймера и хочет записать время постфактум («час поработал над монтажом», «полтора часа писал сценарий», «вчера сидел над этим часа два»). Часы переведи в минуты (час = 60, полтора = 90). day — когда работал, по умолчанию сегодня. goal — если работа явно про цель босса (время по боссу бьёт его); task — если про конкретный открытый квест (сам квест при этом не закрывается); если ни квеста, ни босса нет — укажи cat: категорию, к которой по смыслу относится работа (так время распишется по категориям). Если пользователь также говорит, что закончил квест, добавь ещё complete_task.
 - {"type":"workout","sub":"cardio"|"strength","act":"вид","minutes":число,"km":число или 0,"int":1|2|3,"day":"YYYY-MM-DD","task":"id открытого квеста-тренировки или пусто"} — тренировка, которая уже была. act для cardio: ${ACTS.cardio.join(', ')}; для strength: ${ACTS.strength.join(', ')}. int: 1 легко, 2 средне, 3 тяжело (по умолчанию 2). Если среди открытых квестов есть подходящая запланированная тренировка — укажи её id в task, тогда квест закроется (не добавляй для него complete_task).
 - {"type":"boss_note","goal":"id","text":"..."} — запись в дневник босса: что сделал, что понял, что дальше. Перескажи мысль пользователя чисто и коротко, от первого лица.
 - {"type":"habit","id":"id привычки","day":"YYYY-MM-DD"} — отметить выполненную привычку.
@@ -1608,8 +1623,8 @@ function aiCheck(a){/* returns {a, desc, sub} or null; never trusts ids blindly 
     case'boss_minutes':{const g=goalOf(s(a.goal)),m=Math.round(+a.minutes);if(!g||g.done||!(m>0&&m<=1440))return null;let d=day(a.day);if(d>TODAY())d=TODAY();
       return{a:{type:'boss_minutes',goal:g.id,m,day:d},desc:'Удар по боссу: '+hm(m),sub:g.title+' · '+aiDay(d)+' · −'+Math.round(m*0.8)+' HP'}}
     case'focus':{const m=Math.round(+a.minutes);if(!(m>0&&m<=720))return null;let d=day(a.day);if(d>TODAY())d=TODAY();
-      const g=goalOf(s(a.goal)),t=tasks.find(x=>x.id===s(a.task)&&!x.done);const tg=g&&!g.done?'g:'+g.id:t?t.id:'';
-      return{a:{type:'focus',m,day:d,tg},desc:'Фокус без таймера: '+hm(m),sub:[aiDay(d),g&&!g.done?'босс: '+g.title:t?'квест: '+t.title:''].filter(Boolean).join(' · ')}}
+      const g=goalOf(s(a.goal)),t=tasks.find(x=>x.id===s(a.task)&&!x.done),c=prof.cats.find(x=>x.id===s(a.cat));const tg=g&&!g.done?'g:'+g.id:t?t.id:c?'c:'+c.id:'';
+      return{a:{type:'focus',m,day:d,tg},desc:'Фокус без таймера: '+hm(m),sub:[aiDay(d),g&&!g.done?'босс: '+g.title:t?'квест: '+t.title:c?c.name:''].filter(Boolean).join(' · ')}}
     case'workout':{const sub=a.sub==='strength'?'strength':a.sub==='cardio'?'cardio':null;const m=Math.round(+a.minutes);if(!sub||!(m>0&&m<=600))return null;
       let d=day(a.day);if(d>TODAY())d=TODAY();const act=ACTS[sub].includes(s(a.act))?s(a.act):'Другое';const km=sub==='cardio'?Math.max(0,Math.min(300,Math.round((+a.km||0)*10)/10)):0;
       const int=[1,2,3].includes(+a.int)?+a.int:2;const t=tasks.find(x=>x.id===s(a.task)&&!x.done);
