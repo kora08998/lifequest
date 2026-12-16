@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Life Quest</title>
 <meta name="claude:search" content="Игровой трекер жизни: квесты с опытом, уровнями и монетами, привычки с отметками по дням, план дня из трёх главных задач с двойным опытом и вечерний итог с настроением. Помодоро-таймер, журнал тренировок с кардио и силовыми по упражнениям, личные рекорды, свои трекеры веса, сна и чего угодно с графиками и сравнением неделя к неделе, заморозка стрика, боссы, ачивки и магазин наград. Похоже на Habitica, в спокойном графитово-шалфейном стиле.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -50,7 +50,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#141716;--sf:#1b1f1d;--ink:#e6eae5;--mute:#9aa39d;--line:#2a2f2c;--card:#222724;--sage:#9dbb98;--on:#141716;--warn:#d58a76}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:72px;overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
+html{scroll-padding-top:72px;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
 h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
@@ -666,6 +666,8 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
 <script>
 {
 const $=s=>document.querySelector(s);
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
