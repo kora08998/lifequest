@@ -131,6 +131,18 @@ section[data-v]{display:none}section[data-v].on{display:block}
 
 /* day */
 .plan{display:grid;gap:8px}
+.dq{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.dq:first-child{border-top:0}
+.dq .chk{width:40px;height:40px}
+.dq .t{font-weight:500;line-height:1.3}
+.dq .m{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.dq.ok .t{text-decoration:line-through;color:var(--mute)}
+.dq .xp{font-size:14px}
+.dqh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:12px 0 2px}
+.dur{display:flex;align-items:center;gap:8px}
+.dur button{width:44px;padding:0;font-size:22px;font-weight:500}
+#pchips button.on{background:var(--sage);color:var(--on)}
+.dur b{flex:1;text-align:center;font:600 20px "Inter Tight",sans-serif}
 .slot{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card)}
 .slot .n{font:600 18px "Inter Tight",sans-serif;color:var(--sage)}
 .slot.ok .t{text-decoration:line-through;color:var(--mute)}
@@ -348,10 +360,11 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
   <div class="two">
     <div style="display:grid;gap:24px">
       <div class="box">
-        <h3>План дня</h3>
-        <p class="muted small" style="margin:-4px 0 12px">Три главных квеста. За каждый из них двойной опыт, а за все три — бонус +30 XP и +10 монет.</p>
-        <div class="plan" id="plan"></div>
-        <div class="row" style="margin-top:10px" id="padd"><select id="pick" style="flex:1" aria-label="Квест для плана"></select><button id="pickb">В план</button></div>
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Квесты на сегодня</h3><span class="muted small" id="dqcount"></span></div>
+        <div class="pb" style="margin:10px 0 12px"><i id="dqbar" style="width:0"></i></div>
+        <form class="qrow" id="dqform" autocomplete="off"><input id="dqin" placeholder="Добавить на сегодня" enterkeyhint="next" aria-label="Новый квест на сегодня"><button class="pri">+</button></form>
+        <div id="dqlist" style="margin-top:8px"></div>
+        <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted small" id="dqtom"></span><a href="#quests" class="x" style="display:flex;align-items:center;text-decoration:none">Все квесты →</a></div>
       </div>
       <div class="box">
         <h3>Привычки</h3>
@@ -411,7 +424,7 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
         <button data-f="today" class="on">Сегодня</button><button data-f="soon">Скоро</button><button data-f="nodate">Без срока</button><button data-f="done">Готово</button>
       </div>
       <div id="tlist"></div>
-      <p class="muted small">Срочно даёт 40 XP, высокая важность — 25, средняя — 15, обычная — 10. Просроченные дают на 20% меньше, квесты из плана дня — вдвое больше.</p>
+      <p class="muted small">Срочно даёт 40 XP, высокая важность — 25, средняя — 15, обычная — 10. Просроченные дают на 20% меньше. Закрой все квесты дня (от трёх) — бонус +30 XP.</p>
     </div>
   </div>
 </section>
@@ -526,6 +539,8 @@ input[type=range]{min-height:36px;padding:0;border:0;background:none;accent-colo
     <div class="form">
       <h2>Помодоро</h2>
       <div class="seg" id="pseg"><button data-m="f" class="on">Фокус</button><button data-m="s">Перерыв</button><button data-m="l">Длинный</button></div>
+      <div class="dur"><button type="button" data-dur="-1" aria-label="Меньше">−</button><b id="pdur">25 мин</b><button type="button" data-dur="1" aria-label="Больше">+</button></div>
+      <div class="chips" id="pchips" style="margin:0;justify-content:center"></div>
       <label>Над чем работаешь<select id="ptask"><option value="">Без привязки</option></select></label>
       <div class="row"><button class="pri" id="pgo" style="flex:1">Старт</button><button id="preset">Сброс</button></div>
       <p class="muted small" style="margin:0">Каждая минута фокуса даёт 0.8 XP к Фокусу. Сессия засчитывается, только если таймер дошёл до конца.</p>
@@ -738,7 +753,7 @@ const ACH=[
  ['Десятка','10 квестов',A=>A.tasks,10],
  ['Сотня','100 квестов',A=>A.tasks,100],
  ['Ранняя пташка','10 квестов до 10 утра',A=>A.early,10],
- ['Стратег','Выполни план дня 5 раз',A=>A.plans,5],
+ ['Чистый день','Закрой все квесты дня 5 раз',A=>A.plans,5],
  ['Привычка','100 отметок привычек',A=>A.habits,100],
  ['Разгон','Стрик 3 дня',A=>A.bestStreak,3],
  ['Неделя огня','Стрик 7 дней',A=>A.bestStreak,7],
@@ -789,10 +804,10 @@ const dayDoc=k=>days[k]||{id:k,plan:[],mood:0,note:''};
 function saveDay(d){days[d.id]=d;recent.days.set(d.id,Date.now());put('days',d)}
 const doneToday=id=>log.some(e=>e.k==='task'&&e.tid===id&&dk(e.t)===TODAY());
 function checkPlan(){
-  const d=dayDoc(TODAY());if(d.plan.length<3)return;
-  if(!d.plan.every(doneToday))return;
-  if(log.some(e=>e.k==='bonus'&&dk(e.t)===TODAY()))return;
-  toast('План дня выполнен!','lv');addEntry({k:'bonus',xp:30,c:10,n:'План дня выполнен'});
+  const T=TODAY();if(tasks.some(t=>!t.done&&t.due&&t.due<=T))return;
+  if(log.filter(e=>e.k==='task'&&dk(e.t)===T).length<3)return;
+  if(log.some(e=>e.k==='bonus'&&dk(e.t)===T))return;
+  toast('Все квесты дня закрыты! +30 XP','lv');addEntry({k:'bonus',xp:30,c:10,n:'Все квесты дня закрыты'});
 }
 function renderAlerts(A){
   const T=TODAY(),dow=new Date().getDay(),out=[],ws=dk(weekStart(Date.now()));
@@ -813,13 +828,16 @@ function renderDay(A){
   const T=TODAY(),d=dayDoc(T);
   renderAlerts(A);
   $('#dtitle').textContent=new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
-  const pl=d.plan.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
-  $('#plan').innerHTML=[0,1,2].map(i=>{const t=pl[i];if(!t)return`<div class="slot"><span class="n">${i+1}</span><span class="muted">Выбери главный квест</span><span></span></div>`;
-    const ok=doneToday(t.id);return`<div class="slot ${ok?'ok':''}"><span class="n">${i+1}</span><span class="t">${esc(t.title)}</span><span class="acts">${ok?'<span class="xp">готово</span>':`<button class="x" data-done="${esc(t.id)}">Выполнить +${taskXp(t)}</button><button class="x" data-unplan="${esc(t.id)}">Убрать</button>`}</span></div>`}).join('');
-  const cands=tasks.filter(t=>!t.done&&!d.plan.includes(t.id)&&(!t.due||t.due<=T));
-  $('#padd').hidden=pl.length>=3;
-  $('#pick').innerHTML=cands.length?cands.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join(''):'<option value="">Нет квестов на сегодня</option>';
-  $('#pickb').disabled=!cands.length;
+  const open=tasks.filter(t=>!t.done&&t.due&&t.due<=T).sort((a,b)=>(od(b)-od(a))||(a.p-b.p)||((a.created||0)-(b.created||0)));
+  const doneE=log.filter(e=>e.k==='task'&&dk(e.t)===T).sort((a,b)=>b.t-a.t);
+  const tot=open.length+doneE.length;
+  $('#dqcount').textContent=tot?`${doneE.length} из ${tot}`:'';
+  $('#dqbar').style.width=tot?(doneE.length/tot*100)+'%':'0';
+  const meta=t=>{const c=catOf(t),g=t.g&&goalOf(t.g);return[od(t)?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:'',c?`<span class="tag s" style="--c:${SC[c.s]||SC.ord}">${esc(c.name)}</span>`:'',g?`<span class="tag s" style="--c:#d58a76">босс: ${esc(g.title)}</span>`:'',PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:'',t.r?`<span>повтор ${REP[t.r]}</span>`:''].join('')};
+  $('#dqlist').innerHTML=(open.length?open.map(t=>`<div class="dq"><button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button><div><div class="t">${esc(t.title)}</div><div class="m">${meta(t)}</div></div><span class="xp">+${taskXp(t)}</span></div>`).join(''):`<p class="muted" style="margin:6px 0">${doneE.length?'Всё на сегодня сделано. Красавчик!':'На сегодня квестов нет. Добавь первый выше.'}</p>`)
+    +(doneE.length?`<div class="dqh">Сделано</div>`+doneE.map(e=>{const t=tasks.find(x=>x.id===e.tid);const can=t&&t.last===e.id;return`<div class="dq ok">${can?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(e.n)}"></button>`:`<span class="chk" style="--pc:var(--sage);background:var(--sage);display:block"></span>`}<div><div class="t">${esc(e.n)}</div></div><span class="xp">+${e.xp}</span></div>`}).join(''):'');
+  const tom=tasks.filter(t=>!t.done&&t.due===addDays(T,1)).length;
+  $('#dqtom').textContent=tom?`Завтра: ${tom} ${tom%10===1&&tom%100!==11?'квест':tom%10>=2&&tom%10<=4&&(tom%100<10||tom%100>=20)?'квеста':'квестов'}`:'';
   // habits
   const H=prof.habits,ks=[...Array(7)].map((_,i)=>addDays(T,i-6));
   const hasH=(h,k)=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k);
@@ -837,7 +855,11 @@ function renderDay(A){
   $('#moods').innerHTML=MOODS.map((m,i)=>`<button class="${mood===i+1?'on':''}" data-mood="${i+1}" aria-pressed="${mood===i+1}">${m}</button>`).join('');
   $('#dsaved').textContent=d.mood?'Итог сохранён. Можно поправить до конца дня.':'';
 }
-$('#pickb').onclick=()=>{const id=$('#pick').value;if(!id)return;const d=dayDoc(TODAY());if(d.plan.length>=3)return;saveDay({...d,plan:[...d.plan,id]});render()};
+$('#dqform').onsubmit=e=>{e.preventDefault();const v=$('#dqin').value.trim();if(!v)return;
+  for(const line of v.split('\n').map(x=>x.trim()).filter(Boolean)){const o=parseLine(line);if(!o.title)continue;const cat=prof.cats.find(x=>x.id===o.c);
+    saveTask({id:rid(),created:Date.now(),done:null,title:o.title,c:o.c||'',s:cat?cat.s:'ord',p:o.p||4,due:o.due||TODAY(),r:'',g:''})}
+  $('#dqin').value='';$('#dqin').focus();render()};
+$('#dqform button').addEventListener('pointerdown',e=>{if(document.activeElement===$('#dqin'))e.preventDefault()});
 $('#hform').onsubmit=e=>{e.preventDefault();const n=$('#hname').value.trim();if(!n)return;prof.habits.push({id:rid(),name:n,s:$('#hstat').value,cue:$('#hcue').value.trim(),bun:$('#hbun').value.trim(),from:TODAY()});$('#hname').value='';$('#hcue').value='';$('#hbun').value='';saveProf();render()};
 $('#dnote').oninput=()=>{$('#dnote').dataset.dirty=1};
 $('#dsave').onclick=()=>{const d=dayDoc(TODAY());if(!mood){toast('Выбери, как прошёл день');return}
@@ -847,7 +869,7 @@ $('#dsave').onclick=()=>{const d=dayDoc(TODAY());if(!mood){toast('Выбери, 
 /* ---------- tasks ---------- */
 function saveTask(t){const i=tasks.findIndex(x=>x.id===t.id);if(i<0)tasks.push(t);else tasks[i]=t;recent.tasks.set(t.id,Date.now());put('tasks',t)}
 const od=t=>!!t.due&&t.due<TODAY();
-const inPlan=id=>dayDoc(TODAY()).plan.includes(id);
+const inPlan=id=>false;
 const taskXp=t=>Math.round(PRIO_XP[t.p]*(od(t)?0.8:1)*(inPlan(t.id)?2:1));
 function nextDue(t){const from=t.due&&t.due>TODAY()?t.due:TODAY();
   if(t.r==='d')return addDays(from,1);
@@ -874,7 +896,7 @@ const goalOf=id=>prof.goals.find(g=>g.id===id);
 function qRow(t){const p=inPlan(t.id),c=catOf(t),g=t.g&&goalOf(t.g);return`<div class="q ${t.done?'done':''}">
     ${t.done?`<button class="chk" style="--pc:var(--sage);background:var(--sage)" data-undo="${esc(t.id)}" aria-label="Вернуть: ${esc(t.title)}"></button>`:`<button class="chk" style="--pc:${PRIO_C[t.p]}" data-done="${esc(t.id)}" aria-label="Выполнить: ${esc(t.title)}"></button>`}
     <div><div class="t">${esc(t.title)}</div><div class="m">${p&&!t.done?'<span class="tag pl">план дня</span>':''}${t.done||filter==='done'?`<span class="tag s" style="--c:${SC[t.s]||SC.ord}">${esc(c?c.name:STATS[t.s]||STATS.ord)}</span>`:''}${g?`<span class="tag s" style="--c:#d58a76">босс: ${esc(g.title)}</span>`:''}${od(t)&&!t.done?`<span class="tag od">просрочено · ${dueLabel(t.due)}</span>`:t.due&&!t.done?`<span class="tag">${dueLabel(t.due)}</span>`:''}${PRIO_N[t.p]?`<span class="tag" style="box-shadow:inset 3px 0 0 ${PRIO_C[t.p]}">${PRIO_N[t.p]}</span>`:''}${t.r?`<span>повтор ${REP[t.r]}</span>`:''}</div></div>
-    <div><div class="xp">${t.done?'':'+'+taskXp(t)+' XP'}</div><div class="acts">${!t.done&&!p&&dayDoc(TODAY()).plan.length<3&&(!t.due||t.due<=TODAY())?`<button class="x" data-plan="${esc(t.id)}">В план</button>`:''}${t.done?'':`<button class="x" data-edit="${esc(t.id)}">Изменить</button>`}<button class="x" data-tdel="${esc(t.id)}">Удалить</button></div></div></div>`}
+    <div><div class="xp">${t.done?'':'+'+taskXp(t)+' XP'}</div><div class="acts">${t.done?'':`<button class="x" data-edit="${esc(t.id)}">Изменить</button>`}<button class="x" data-tdel="${esc(t.id)}">Удалить</button></div></div></div>`}
 function renderTasks(){
   const L=visible();
   const empty={today:'На сегодня всё чисто. Добавь квест или загляни во вкладку «Скоро».',soon:'На ближайший месяц ничего не запланировано.',nodate:'Квестов без срока нет.',done:'Здесь появятся выполненные квесты.'}[filter];
@@ -1194,6 +1216,10 @@ function drawTimer(){
   $('#arc').style.stroke=timer.mode==='f'?'var(--foc)':'var(--ord)';
   $('#pgo').textContent=timer.running?'Пауза':(left<total?'Продолжить':'Старт');
   document.querySelectorAll('#pseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===timer.mode));
+  const pv=prof.pomo[timer.mode];$('#pdur').textContent=pv+' мин';
+  document.querySelectorAll('.dur button').forEach(b=>b.disabled=timer.running);
+  const PC={f:[15,25,45,60,90],s:[3,5,10],l:[10,15,20,30]}[timer.mode];
+  const ph=PC.map(v=>`<button type="button" data-pset="${v}" class="${v===pv?'on':''}" ${timer.running?'disabled':''}>${v}</button>`).join('');if($('#pchips').innerHTML!==ph)$('#pchips').innerHTML=ph;
   document.title=timer.running?`${pad(Math.floor(left/60))}:${pad(left%60)} · Life Quest`:'Life Quest';
   const tr=timer.running?`${timer.mode==='f'?'Фокус':'Отдых'} ${Math.ceil(left/60)} мин`:'';
   if(desk?.tray&&tr!==lastTray){lastTray=tr;(tr?desk.tray.set({title:tr,toolTip:'Помодоро Life Quest'}):desk.tray.remove()).catch(()=>{})}
@@ -1217,6 +1243,9 @@ $('#pgo').onclick=()=>{
   keep();drawTimer();
 };
 $('#preset').onclick=()=>{timer.running=false;timer.left=0;clearInterval(tick);keep();drawTimer()};
+function setDur(v){const m=timer.mode,lim={f:[5,180],s:[1,60],l:[5,90]}[m];v=Math.min(lim[1],Math.max(lim[0],v));prof.pomo[m]=v;timer.left=0;keep();saveProf();drawTimer();$('#p-'+m).value=v}
+document.querySelector('.dur').onclick=e=>{const b=e.target.closest('[data-dur]');if(!b||timer.running)return;const st=timer.mode==='s'?1:5;setDur(prof.pomo[timer.mode]+st*+b.dataset.dur)};
+$('#pchips').onclick=e=>{const b=e.target.closest('[data-pset]');if(!b||timer.running)return;setDur(+b.dataset.pset)};
 $('#pseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;timer.mode=b.dataset.m;timer.running=false;timer.left=0;clearInterval(tick);keep();drawTimer()};
 
 /* ---------- workouts ---------- */
