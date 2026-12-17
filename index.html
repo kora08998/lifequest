@@ -237,6 +237,19 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .cell{width:100%;aspect-ratio:1;max-height:48px;min-height:36px;padding:0;border-radius:10px;background:var(--card)}
 .cell.on{background:var(--c,var(--sage))}
 .cell.today{box-shadow:inset 0 0 0 2px var(--sage)}
+.hdpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:6px}
+.hdpick button{min-height:38px;padding:0;font-size:13px;box-shadow:none}
+.hdpick button.on{background:var(--sage);color:var(--on)}
+.hi{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hi:first-child{border-top:0}
+.hi .chk{width:36px;height:36px}
+.hi .chk.on{background:var(--sage);border-color:var(--sage)!important}
+.hi.off{opacity:.55}
+.hi .hn small{display:block}
+.hdots{display:flex;gap:4px;margin-top:6px}
+.hdots i{width:12px;height:12px;background:var(--card);display:block}
+.hdots i.on{background:var(--sage)}.hdots i.no{background:transparent;outline:1px dashed var(--line);outline-offset:-1px}.hdots i.td{outline:2px solid var(--mute);outline-offset:-2px}
+.hed{grid-column:1/-1;display:grid;gap:8px;padding:8px 0 4px}
 .hn{font-weight:500}.hn small{display:block;color:var(--mute);font-size:13px}
 .moods{display:flex;gap:6px;flex-wrap:wrap}
 .moods button{flex:1 0 auto;font-weight:500}
@@ -515,16 +528,17 @@ h1,h2,h3{color:#c4bfb2}
         <div id="dqlist" style="margin-top:8px"></div>
         <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted small" id="dqtom"></span><a href="#quests" class="x" style="display:flex;align-items:center;text-decoration:none">Все квесты →</a></div>
       </div>
-      <div class="box">
-        <h3>Привычки</h3>
-        <div class="hab" id="habits"></div>
-        <form class="form" id="hform" style="margin-top:14px;gap:8px">
-          <div class="row"><input id="hname" placeholder="Новая привычка, например: 2 л воды" autocomplete="off" style="flex:2 1 200px"><select id="hstat" aria-label="Характеристика" style="flex:1 1 130px"></select></div>
-          <label>Когда, после чего <input id="hcue" placeholder="после утреннего кофе" autocomplete="off"></label>
-          <label>Чем порадую себя во время <input id="hbun" placeholder="любимый подкаст, только в это время" autocomplete="off"></label>
-          <button>Добавить привычку</button>
-        </form>
-        <p class="muted small" style="margin:8px 0 0">Отметка даёт 2 монеты. Один пропуск не обнуляет серию — главное, не пропускать два дня подряд. Полоска показывает путь к автоматизму: в среднем около 66 дней.</p>
+      <div class="box" id="habbox">
+        <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Привычки <span class="muted small" id="hcount"></span></h3><button type="button" class="x" id="hhide">Скрыть блок</button></div>
+        <div id="habits" style="margin-top:6px"></div>
+        <details id="hadd" style="margin-top:12px"><summary class="x" style="display:inline-flex;align-items:center;cursor:pointer;list-style:none">+ Новая привычка</summary>
+        <form class="form" id="hform" style="margin-top:10px;gap:8px">
+          <input id="hname" placeholder="Например: 2 л воды" autocomplete="off" aria-label="Название привычки">
+          <div><span class="muted small">В какие дни</span><div class="hdpick" id="hdays"></div>
+            <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="x" data-hpre="1234567">Каждый день</button><button type="button" class="x" data-hpre="12345">Будни</button><button type="button" class="x" data-hpre="67">Выходные</button></div></div>
+          <label>Когда, после чего (необязательно)<input id="hcue" placeholder="после утреннего кофе" autocomplete="off"></label>
+          <button class="pri">Добавить привычку</button>
+        </form></details>
       </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">Трекеры сегодня</h3><a href="#track" class="x" style="display:flex;align-items:center;text-decoration:none">Записать</a></div>
@@ -832,6 +846,7 @@ h1,h2,h3{color:#c4bfb2}
       <label>Цель движения в день, мин<input id="d-move" type="number" min="0" max="600" inputmode="numeric"></label>
     </div>
     <button class="pri" id="savecfg">Сохранить</button>
+    <button type="button" id="hshow" hidden>Вернуть привычки на экран «День»</button>
     <p class="muted small" id="dbstate" style="margin:0"></p>
   </div>
   <div class="form box" style="max-width:560px;margin-top:20px">
@@ -1035,10 +1050,15 @@ function renderAlerts(A){
   $('#alerts').innerHTML=out.join('');
   const f=$('#wgform');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('#wgtext').value.trim();if(!t)return;prof.weekGoal={week:ws,text:t};saveProf();toast('Цель недели поставлена');render()};
 }
-function habStreak(h,has){/* never miss twice: a single missed day keeps the run */
-  const T=TODAY();let k=has(h,T)?T:addDays(T,-1),n=0,gap=0;
-  if(!has(h,k)){if(has(h,addDays(k,-1)))k=addDays(k,-1);else return 0}
-  for(let i=0;i<4000;i++){if(has(h,k)){n++;gap=0}else{gap++;if(gap>1)break}k=addDays(k,-1)}return n}
+const WD=['пн','вт','ср','чт','пт','сб','вс'];
+const wdOf=k=>(new Date(k+'T12:00').getDay()+6)%7+1;
+const hDays=h=>Array.isArray(h.days)&&h.days.length?h.days:[1,2,3,4,5,6,7];
+const hOn=(h,k)=>hDays(h).includes(wdOf(k));
+const hDaysTxt=h=>{const d=hDays(h).slice().sort().join('');return d==='1234567'?'каждый день':d==='12345'?'по будням':d==='67'?'по выходным':hDays(h).slice().sort().map(x=>WD[x-1]).join(', ')};
+let hEdit=null,hNew=[1,2,3,4,5,6,7];
+function habStreak(h,has){/* counts scheduled days only; one missed scheduled day keeps the run */
+  const T=TODAY();let n=0,gap=0;for(let i=0,k=T;i<1500;i++,k=addDays(k,-1)){if(h.from&&k<h.from&&!has(h,k))break;
+    if(has(h,k)){n++;gap=0}else if(hOn(h,k)&&k!==T){gap++;if(gap>1)break}}return n}
 const DSM=new Map();
 function dayScore(k){if(DSM.has(k))return DSM.get(k);
   const on=e=>dk(e.t)===k;
@@ -1046,7 +1066,7 @@ function dayScore(k){if(DSM.has(k))return DSM.get(k);
   const open=tasks.filter(t=>!t.done&&t.due&&t.due<=k).length;
   const fm=log.filter(e=>(e.k==='focus'||e.k==='goal')&&on(e)).reduce((s,e)=>s+(e.m||0),0);
   const wm=log.filter(e=>e.k==='workout'&&on(e)).reduce((s,e)=>s+(e.m||0),0);
-  const H=prof.habits,hd=H.filter(h=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k)).length;
+  const H=prof.hideHab?[]:prof.habits.filter(h=>hOn(h,k)&&(!h.from||h.from<=k)),hd=H.filter(h=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k)).length;
   const P=[{n:'Квесты',v:done,g:done+open,u:'',c:'var(--sage)'},{n:'Фокус',v:fm,g:prof.dayFocus||120,u:'мин',c:'var(--foc)'},{n:'Привычки',v:hd,g:H.length,u:'',c:'var(--ord)'},{n:'Движение',v:wm,g:prof.dayMove||0,u:'мин',c:'var(--end)'}].filter(x=>x.g>0);
   const pct=P.length?Math.round(P.reduce((s,x)=>s+Math.min(1,x.v/x.g),0)/P.length*100):0;
   const r={pct,parts:P};DSM.set(k,r);return r}
@@ -1069,15 +1089,27 @@ function renderDay(A){
   // habits
   const H=prof.habits,ks=[...Array(7)].map((_,i)=>addDays(T,i-6));
   const hasH=(h,k)=>log.some(e=>e.k==='habit'&&e.hid===h.id&&e.day===k);
-  $('#habits').innerHTML=H.length?`<div class="hdays"><span></span>${ks.map(k=>`<span class="${k===T?'td':''}">${fmtD(k,{weekday:'short'})}<br>${+k.slice(8)}</span>`).join('')}</div>`+H.map(h=>{
-    const hs=habStreak(h,hasH),reps=log.filter(e=>e.k==='habit'&&e.hid===h.id).length,auto=Math.min(100,Math.round(reps/66*100));
-    const warn=!hasH(h,T)&&!hasH(h,addDays(T,-1))&&hasH(h,addDays(T,-2))?'<span class="warn">вчера пропуск — сегодня не пропускай</span>':'';
-    return`<div class="hrow"><div class="hn">${esc(h.name)}<small>${h.cue?'когда: '+esc(h.cue)+' · ':''}${hs?`серия ${hs} дн.`:STATS[h.s]||''}${h.bun?' · с удовольствием: '+esc(h.bun):''}</small>${warn}<span class="auto" title="Путь к автоматизму: ${reps} из 66"><i style="width:${auto}%"></i></span></div><button class="x" data-hdel="${esc(h.id)}" aria-label="Удалить привычку">×</button><div class="hcells">${ks.map(k=>`<button class="cell ${hasH(h,k)?'on':''} ${k===T?'today':''}" style="--c:${SC[h.s]||'var(--sage)'}" data-hab="${esc(h.id)}" data-day="${k}" aria-label="${esc(h.name)}, ${k}" aria-pressed="${hasH(h,k)}"></button>`).join('')}</div></div>`}).join('')
-    :'<p class="muted" style="margin:0">Добавь 2–4 привычки, которые хочешь держать каждый день.</p>';
+  $('#habbox').hidden=!!prof.hideHab;
+  const Hs=H.filter(h=>hOn(h,T)),Ho=H.filter(h=>!hOn(h,T));
+  $('#hcount').textContent=Hs.length?`${Hs.filter(h=>hasH(h,T)).length}/${Hs.length}`:'';
+  const hrow=h=>{const on=hOn(h,T),done=hasH(h,T),hs=habStreak(h,hasH);
+    const prev=(()=>{for(let i=1;i<8;i++){const k=addDays(T,-i);if(hOn(h,k))return k}return null})();
+    const warn=on&&!done&&prev&&!hasH(h,prev)&&(!h.from||prev>=h.from)?'<span class="warn">в прошлый раз пропуск — сегодня не пропускай</span>':'';
+    const ed=hEdit===h.id?`<div class="hed"><span class="muted small">Дни</span><div class="hdpick">${WD.map((w,i)=>`<button type="button" class="${hDays(h).includes(i+1)?'on':''}" data-hday="${esc(h.id)}" data-d="${i+1}">${w}</button>`).join('')}</div>
+      <span class="muted small">Неделя — нажми на день, чтобы отметить задним числом</span><div class="hcells">${ks.map(k=>`<button class="cell ${hasH(h,k)?'on':''} ${k===T?'today':''}" data-hab="${esc(h.id)}" data-day="${k}" aria-label="${esc(h.name)}, ${k}" aria-pressed="${hasH(h,k)}" style="${hOn(h,k)?'':'opacity:.4'}"></button>`).join('')}</div>
+      <div class="hdays" style="margin:0"><span></span>${ks.map(k=>`<span class="${k===T?'td':''}">${WD[wdOf(k)-1]}</span>`).join('')}</div>
+      <div class="row"><button type="button" class="x" data-hdel="${esc(h.id)}">Удалить привычку</button><button type="button" class="x" data-hedit="">Готово</button></div></div>`:'';
+    return`<div class="hi ${on?'':'off'}">${on?`<button class="chk ${done?'on':''}" data-hab="${esc(h.id)}" data-day="${T}" aria-pressed="${done}" aria-label="${esc(h.name)}"></button>`:'<span></span>'}
+      <div class="hn">${esc(h.name)}<small>${on?'':'не сегодня · '}${hDaysTxt(h)}${hs?` · серия ${hs}`:''}${h.cue?' · '+esc(h.cue):''}</small>${warn}
+      <span class="hdots">${ks.map(k=>`<i class="${hasH(h,k)?'on':hOn(h,k)?'':'no'} ${k===T?'td':''}"></i>`).join('')}</span></div>
+      <button type="button" class="x" data-hedit="${hEdit===h.id?'':esc(h.id)}" aria-label="Настроить привычку">${hEdit===h.id?'✕':'⋯'}</button>${ed}</div>`};
+  $('#habits').innerHTML=H.length?Hs.map(hrow).join('')+(Ho.length?`<div class="muted small" style="margin-top:10px">Не сегодня</div>`+Ho.map(hrow).join(''):''):'<p class="muted" style="margin:0">Привычек пока нет. Добавь 1–3 и выбери дни — отмечать нужно только в эти дни.</p>';
+  $('#hdays').innerHTML=WD.map((w,i)=>`<button type="button" class="${hNew.includes(i+1)?'on':''}" data-hnew="${i+1}">${w}</button>`).join('');
+  $('#hshow').hidden=!prof.hideHab;
   // summary
   const te=log.filter(e=>dk(e.t)===T);
-  const hd=log.filter(e=>e.k==='habit'&&e.day===T).length;
-  $('#sum').innerHTML=[[dayScore(T).pct+'%','день'],[te.filter(e=>e.k==='task').length,'квестов'],[te.filter(e=>e.k==='focus').reduce((s,e)=>s+e.m,0)+te.filter(e=>e.k==='workout').reduce((s,e)=>s+e.m,0),'минут фокуса и спорта'],[`${hd}/${H.length}`,'привычек']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const hd=H.filter(h=>hOn(h,T)&&hasH(h,T)).length;
+  $('#sum').innerHTML=[[dayScore(T).pct+'%','день'],[te.filter(e=>e.k==='task').length,'квестов'],[te.filter(e=>e.k==='focus').reduce((s,e)=>s+e.m,0)+te.filter(e=>e.k==='workout').reduce((s,e)=>s+e.m,0),'минут фокуса и спорта'],[`${hd}/${H.filter(h=>hOn(h,T)).length}`,'привычек']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   if(document.activeElement!==$('#dnote')&&!$('#dnote').dataset.dirty)$('#dnote').value=d.note||'';
   mood=mood||d.mood||0;
   $('#moods').innerHTML=MOODS.map((m,i)=>`<button class="${mood===i+1?'on':''}" data-mood="${i+1}" aria-pressed="${mood===i+1}">${m}</button>`).join('');
@@ -1088,7 +1120,9 @@ $('#dqform').onsubmit=e=>{e.preventDefault();const v=$('#dqin').value.trim();if(
     saveTask({id:rid(),created:Date.now(),done:null,title:o.title,c:o.c||'',s:cat?cat.s:'ord',p:o.p||4,due:o.due||TODAY(),r:'',g:''})}
   $('#dqin').value='';$('#dqin').focus();render()};
 $('#dqform button').addEventListener('pointerdown',e=>{if(document.activeElement===$('#dqin'))e.preventDefault()});
-$('#hform').onsubmit=e=>{e.preventDefault();const n=$('#hname').value.trim();if(!n)return;prof.habits.push({id:rid(),name:n,s:$('#hstat').value,cue:$('#hcue').value.trim(),bun:$('#hbun').value.trim(),from:TODAY()});$('#hname').value='';$('#hcue').value='';$('#hbun').value='';saveProf();render()};
+$('#hform').onsubmit=e=>{e.preventDefault();const n=$('#hname').value.trim();if(!n)return;if(!hNew.length){toast('Выбери хотя бы один день');return}prof.habits.push({id:rid(),name:n,s:'ord',cue:$('#hcue').value.trim(),days:hNew.slice().sort(),from:TODAY()});$('#hname').value='';$('#hcue').value='';hNew=[1,2,3,4,5,6,7];$('#hadd').open=false;saveProf();render()};
+$('#hhide').onclick=()=>{prof.hideHab=true;saveProf();render();toast('Привычки скрыты. Вернуть — в Профиль → Настройка')};
+$('#hshow').onclick=()=>{prof.hideHab=false;saveProf();render();toast('Привычки снова на экране «День»')};
 $('#dnote').oninput=()=>{$('#dnote').dataset.dirty=1};
 $('#dsave').onclick=()=>{const d=dayDoc(TODAY());if(!mood){toast('Выбери, как прошёл день');return}
   const first=!d.mood;saveDay({...d,mood,note:$('#dnote').value.trim()});delete $('#dnote').dataset.dirty;
@@ -1161,7 +1195,7 @@ function resetForm(){editing=null;$('#tt').value='';fitTT();$('#tr').value='';$(
 function fitTT(){const a=$('#tt');a.style.height='auto';if(a.value)a.style.height=Math.min(220,a.scrollHeight+2)+'px';
   const n=a.value.split('\n').filter(x=>x.trim()).length;if(!editing)$('#tsave').textContent=n>1?`Добавить ${n}`:'Добавить'}
 const statOpts=Object.entries(STATS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-$('#ts').innerHTML='<option value="">Как у категории</option>'+statOpts;$('#hstat').innerHTML=statOpts;$('#hstat').value='ord';$('#cats').innerHTML=statOpts;$('#cats').value='ord';
+$('#ts').innerHTML='<option value="">Как у категории</option>'+statOpts;$('#cats').innerHTML=statOpts;$('#cats').value='ord';
 function addQuick(){
   const raw=$('#tt').value;let lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!lines.length){$('#tt').focus();return}
@@ -1579,7 +1613,11 @@ document.addEventListener('click',e=>{
   else if(el=g('trdel')){const id=el.dataset.trdel;const t=prof.trackers.find(x=>x.id===id);if(el.dataset.sure){prof.trackers=prof.trackers.filter(x=>x.id!==id);vals.filter(v=>v.tid===id).forEach(v=>putVal(id,v.day,null));saveProf();render()}else{el.dataset.sure=1;el.textContent='Точно удалить?';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='Удалить'}},3000)}}
   else if(el=g('tpre')){const[n,u,d]=PRESETS[+el.dataset.tpre];$('#trn').value=n;$('#tru').value=u;$('#trd').value=d;$('#trg').focus()}
   else if(el=g('wgclear')){prof.weekGoal=null;saveProf();render()}
-  else if(el=g('hdel')){prof.habits=prof.habits.filter(x=>x.id!==el.dataset.hdel);saveProf();render()}
+  else if(el=g('hdel')){if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Точно удалить?';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='Удалить привычку'}},3000);return}prof.habits=prof.habits.filter(x=>x.id!==el.dataset.hdel);hEdit=null;saveProf();render()}
+  else if(el=g('hedit')){hEdit=el.dataset.hedit||null;render()}
+  else if(el=g('hday')){const h=prof.habits.find(x=>x.id===el.dataset.hday);if(!h)return;const d=+el.dataset.d,D=hDays(h).slice();const i=D.indexOf(d);if(i>=0){if(D.length===1){toast('Нужен хотя бы один день');return}D.splice(i,1)}else D.push(d);h.days=D.sort();saveProf();render()}
+  else if(el=g('hnew')){const d=+el.dataset.hnew,i=hNew.indexOf(d);if(i>=0)hNew.splice(i,1);else hNew.push(d);render()}
+  else if(el=g('hpre')){hNew=el.dataset.hpre.split('').map(Number);render()}
   else if(el=g('mood')){mood=+el.dataset.mood;renderDay(agg())}
   else if(el=g('exdel'))el.closest('.ex').remove();
   else if(el=g('wqe')){const t=tasks.find(x=>x.id===el.dataset.wqe);if(t)wpEditTask(t)}
@@ -1660,7 +1698,7 @@ function aiContext(){
     `Категории (id: название): ${prof.cats.map(c=>c.id+': '+c.name).join('; ')||'нет'}`,
     `Боссы — большие цели (id | название | осталось HP):\n${G.map(g=>`${g.id} | ${g.title} | ${bossHp(g)}`).join('\n')||'нет'}`,
     `Открытые квесты (id | название | срок | важность 1-4 | босс):\n${open.map(t=>`${t.id} | ${t.title} | ${t.due||'без срока'} | ${t.p} | ${t.g||''}`).join('\n')||'нет'}`,
-    `Привычки (id | название | отмечена сегодня):\n${prof.habits.map(h=>`${h.id} | ${h.name} | ${hasH(h,T)?'да':'нет'}`).join('\n')||'нет'}`,
+    `Привычки (id | название | дни | отмечена сегодня):\n${prof.habits.map(h=>`${h.id} | ${h.name} | ${hDaysTxt(h)} | ${hasH(h,T)?'да':'нет'}`).join('\n')||'нет'}`,
     `Трекеры (id | название | единица):\n${prof.trackers.map(t=>`${t.id} | ${t.name} | ${t.unit||''}`).join('\n')||'нет'}`
   ].join('\n\n');
 }
